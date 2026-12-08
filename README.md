@@ -1,28 +1,39 @@
 # The Final Drive HTML5
 
-An unofficial browser driving-game reconstruction with two selectable visual editions.
+An unofficial preservation and browser-port project for Gorillaz: Final Drive.
 
-## Play
+## Important status
 
-Open `index.html` from a static web host (such as GitHub Pages). Choose an edition, then press **Play selected version**. The play click requests browser fullscreen; the browser may refuse fullscreen when its policy does not allow it, in which case use the in-game Fullscreen button.
+**There is no playable faithful HTML5 port in this repository yet.** A previous WebGL driving mock-up used newly generated scenery and a generic vehicle. It was not the original game and has been removed so it cannot be mistaken for the port.
 
-## Editions
+## Source inspection
 
-- **Remastered HD** — high-DPI, smooth rendering and a modern widescreen presentation.
-- **Classic HTML5** — reduced internal resolution and pixelated low-poly presentation inspired by the early-2000s look.
+The user-provided ZIP contained one Windows projector executable, `gorillaz_final_drive.exe` (12,039,297 bytes). Static inspection identified:
 
-Both editions use a small, self-contained WebGL driving prototype. Controls: W/Up accelerates, S/Down brakes or reverses, A/Left and D/Right steer, Space jumps, P pauses. Touch buttons are provided on smaller screens.
+- Macromedia Director Projector **8.5.1r102**
+- Embedded Director movie name: `geepgamefull.dir`
+- Xtra dependencies including `Havok.x32`, `Shockwave 3D Asset.x32`, `DirectSound.x32`, and `Sound Control.x32`
+- Internal member/string references including `GeepSimFinal`, `9Havok Physics Scene`, `WorldB`, `DefaultView`, `ChangeRes`, `engine`, and `IntroMusic`
 
-## Important status and source notes
+These are source-file findings, not extracted, playable assets. In particular, the presence of the `IntroMusic` identifier does not prove that the audio stream has been recovered.
 
-This is a playable browser reconstruction/prototype, not a byte-for-byte port of the original Director game. The supplied ZIP contains only `gorillaz_final_drive.exe`; the original Director movie, cast assets and soundtrack have not been cleanly extracted into redistributable web assets. The current scene therefore uses newly generated low-poly geometry, a procedural road, scenery, ramps and a Jeep-like vehicle. The original game music is not included.
+## Port plan
 
-A faithful classic conversion still requires correctly extracting and inspecting the Director movie/cast, identifying its Shockwave 3D models and scripts, and rebuilding the relevant gameplay and physics in HTML5/WebGL. The original EXE is not executed by this page.
+1. Decompile the embedded Director movie and recover cast members and Lingo scripts.
+2. Identify and convert the original Shockwave 3D models, textures, sounds, scene layout and collision data.
+3. Rebuild the original gameplay and vehicle physics in browser-native WebGL/JavaScript.
+4. Validate the Classic HTML5 build against the original game.
+5. Add the Remastered HD renderer, with fullscreen requested from the Play button gesture and an in-game fullscreen control.
 
-## Deployment
+ProjectorRays can help turn Director/Shockwave movie files into editable Director files and reconstruct Lingo source, but it does not automatically convert a complete game to HTML5. See https://github.com/ProjectorRays/ProjectorRays.
 
-GitHub Actions in `.github/workflows/pages.yml` publishes the repository root to GitHub Pages when `main` changes. In Settings → Pages, use **GitHub Actions** as the source.
+## Editions planned
+
+- **Classic HTML5:** preserve the original low-poly look, framing, game logic and vehicle behaviour.
+- **Remastered HD:** same recovered game logic and course with higher-resolution rendering and modern fullscreen presentation.
+
+Neither edition should be labelled playable until its game engine uses recovered original game data.
 
 ## Rights
 
-Unofficial fan-made project; not affiliated with or endorsed by Gorillaz or its rights holders. No original game executables, artwork, models or soundtrack are included. Use original protected assets only with permission or an applicable licence.
+This is an unofficial fan project and is not affiliated with or endorsed by Gorillaz or its rights holders. Original game artwork, models, sound recordings and other protected assets should only be redistributed with the necessary permission or licence.
