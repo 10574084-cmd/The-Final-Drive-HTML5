@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11150f">
+  <meta name="description" content="The Final Drive HTML5 project — choose between a modern HD rebuild and a classic-style browser port.">
+  <title>Gorillaz — Final Drive | HTML5 Project</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #10140f;
+      --panel: #1a2119;
+      --panel-2: #20291d;
+      --line: #46533b;
+      --lime: #d0f178;
+      --gold: #e4bd68;
+      --text: #f1f0e7;
+      --muted: #aeb8a5;
+      --soft: #7e8974;
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; background: var(--bg); }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 50% -15%, #52613b 0%, transparent 45%),
+        linear-gradient(145deg, #10140f, #171e15 58%, #10140f);
+    }
+    button { font: inherit; }
+    .shell { width: min(1120px, calc(100% - 36px)); margin: auto; padding: 24px 0 34px; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; border-bottom:1px solid #ffffff20; padding-bottom:16px; }
+    .brand { display:flex; align-items:center; gap:11px; color:var(--muted); font-size:11px; font-weight:850; letter-spacing:.14em; text-transform:uppercase; }
+    .mark { width:36px; height:36px; display:grid; place-items:center; border:1px solid var(--lime); border-radius:10px; color:var(--lime); font-weight:950; font-size:19px; transform:rotate(-5deg); }
+    .topnote { color:#b8c2aa; text-align:right; font:700 10px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing:.12em; }
+    .hero { text-align:center; padding:58px 0 28px; }
+    .eyebrow { display:inline-flex; align-items:center; gap:8px; border:1px solid #718552; border-radius:99px; padding:7px 12px; color:var(--lime); background:#1b2518; font:800 10px ui-monospace, monospace; letter-spacing:.14em; text-transform:uppercase; }
+    .eyebrow:before { content:""; width:7px; height:7px; border-radius:50%; background:var(--lime); box-shadow:0 0 13px #d0f17899; }
+    h1 { margin:20px 0 12px; font-size:clamp(44px, 8vw, 86px); line-height:.88; letter-spacing:-.075em; font-weight:950; text-transform:uppercase; }
+    h1 span { display:block; color:var(--lime); }
+    .subtitle { max-width:650px; margin:0 auto; color:#c0c8b8; font-size:15px; line-height:1.7; }
+    .scene { position:relative; height:142px; max-width:760px; overflow:hidden; margin:32px auto 0; border:1px solid #ffffff18; border-radius:15px; background:linear-gradient(#35432b,#1b2519 72%); }
+    .sun { position:absolute; top:18px; right:15%; width:42px; height:42px; border-radius:50%; background:#e2ca7e; box-shadow:0 0 38px #e2ca7e44; }
+    .ridge { position:absolute; bottom:0; left:-5%; width:110%; height:100px; background:#48583a; clip-path:polygon(0 67%,14% 36%,26% 55%,42% 13%,57% 52%,71% 21%,85% 58%,100% 29%,100% 100%,0 100%); }
+    .ridge.back { height:78px; background:#2a3928; opacity:.9; transform:translateX(-8%); }
+    .track { position:absolute; z-index:1; bottom:-47px; left:35%; width:30%; height:180px; background:#5c5b4a; transform:perspective(100px) rotateX(25deg); border-left:2px solid #a1a080; border-right:2px solid #a1a080; }
+    .track:after { content:""; position:absolute; left:49%; top:0; width:3px; height:100%; background:repeating-linear-gradient(to bottom,#f0dfa0 0 12px,transparent 12px 25px); }
+    .geep { position:absolute; z-index:2; left:50%; bottom:24px; width:136px; height:48px; transform:translateX(-50%); filter:drop-shadow(0 8px 7px #000a); }
+    .geep-body { position:absolute; left:10px; right:8px; bottom:9px; height:25px; border:2px solid #171b11; border-radius:8px 11px 5px 5px; background:linear-gradient(150deg,#d5bd69,#84713b); }
+    .geep-cab { position:absolute; left:43px; top:0; width:52px; height:30px; border:3px solid #171b11; border-radius:8px 8px 2px 2px; background:linear-gradient(145deg,#bdc69a,#65734e); transform:skew(-8deg); }
+    .wheel { position:absolute; bottom:0; width:26px; height:26px; border:4px solid #73805e; border-radius:50%; background:#151813; box-shadow:inset 0 0 0 3px #30382a; }
+    .wheel.one { left:18px; } .wheel.two { right:15px; }
+    .section-heading { display:flex; justify-content:space-between; align-items:end; gap:14px; margin:35px 0 14px; }
+    .section-heading h2 { margin:0; font-size:18px; letter-spacing:-.03em; }
+    .section-heading p { margin:0; color:var(--soft); font:10px ui-monospace,monospace; letter-spacing:.12em; text-transform:uppercase; }
+    .versions { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
+    .version {
+      display:flex; flex-direction:column; min-height:350px; padding:21px;
+      border:1px solid var(--line); border-radius:16px;
+      background:linear-gradient(150deg,#222c1e,#171e16 75%);
+      cursor:pointer; outline:none; transition:transform .18s,border-color .18s,box-shadow .18s;
+    }
+    .version:hover,.version:focus-visible { transform:translateY(-3px); border-color:#9bbd5e; box-shadow:0 14px 36px #0006; }
+    .version.selected { border-color:var(--lime); box-shadow:inset 0 0 0 1px #d0f17835,0 0 0 2px #d0f17820; }
+    .version-head,.version-foot { display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    .tag { padding:6px 8px; border:1px solid #738652; border-radius:5px; color:var(--lime); font:800 9px ui-monospace,monospace; letter-spacing:.12em; text-transform:uppercase; }
+    .tag.classic { color:var(--gold); border-color:#887344; }
+    .status { color:#c6cdbd; font:700 9px ui-monospace,monospace; letter-spacing:.1em; text-transform:uppercase; }
+    .art { position:relative; height:105px; overflow:hidden; margin:18px 0 15px; border-radius:10px; background:linear-gradient(130deg,#4a5839,#263525 60%,#172018); }
+    .art:before,.art:after { content:""; position:absolute; inset:auto -5% -28px; height:80px; background:#172118; clip-path:polygon(0 55%,16% 16%,31% 57%,48% 8%,63% 54%,81% 17%,100% 48%,100% 100%,0 100%); }
+    .art:after { height:47px; bottom:-15px; background:#69754c; opacity:.7; }
+    .art .sun { top:16px; right:38px; width:32px; height:32px; }
+    .art .geep { bottom:20px; transform:translateX(-50%) scale(.7); }
+    .art.classic { background:repeating-linear-gradient(90deg,#283521 0 17px,#2d3924 17px 34px); image-rendering:pixelated; }
+    .art.classic .sun { width:27px; height:27px; border-radius:3px; box-shadow:none; background:#d5bd71; }
+    .version h3 { margin:0 0 8px; font-size:25px; letter-spacing:-.05em; }
+    .desc { margin:0; max-width:470px; color:#b8c2af; font-size:13px; line-height:1.65; }
+    .features { display:flex; flex-wrap:wrap; gap:7px; margin:15px 0 19px; }
+    .features span { padding:5px 7px; border:1px solid #4b5840; border-radius:5px; color:#d0d7c8; font:10px ui-monospace,monospace; }
+    .version-foot { margin-top:auto; padding-top:14px; border-top:1px solid #ffffff16; }
+    .version-foot strong { color:var(--lime); font:800 10px ui-monospace,monospace; letter-spacing:.1em; text-transform:uppercase; }
+    .classic-card .version-foot strong { color:var(--gold); }
+    .radio { width:17px; height:17px; display:grid; place-items:center; border:1px solid #84936e; border-radius:50%; }
+    .selected .radio:after { content:""; width:8px; height:8px; border-radius:50%; background:var(--lime); }
+    .action-bar { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-top:18px; padding:17px; border:1px solid #48553d; border-radius:13px; background:#182017; }
+    .selection { display:flex; flex-direction:column; gap:4px; }
+    .selection small { color:var(--soft); font:10px ui-monospace,monospace; letter-spacing:.12em; text-transform:uppercase; }
+    .selection strong { font-size:15px; }
+    .launch { border:0; border-radius:8px; padding:14px 19px; background:var(--lime); color:#172012; font-weight:950; letter-spacing:.05em; text-transform:uppercase; cursor:pointer; }
+    .launch:hover { filter:brightness(1.08); }
+    .notice { max-width:800px; margin:17px auto 0; color:#919d88; font-size:11px; line-height:1.65; text-align:center; }
+    .build-view { display:none; margin-top:40px; }
+    .build-view.active { display:block; }
+    .build-panel { overflow:hidden; border:1px solid var(--line); border-radius:16px; background:#172017; }
+    .build-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:13px 15px; border-bottom:1px solid #ffffff18; background:#222c1e; }
+    .build-bar strong { color:var(--lime); font:800 10px ui-monospace,monospace; letter-spacing:.12em; }
+    .back { border:0; border-radius:7px; padding:8px 10px; background:#3a4532; color:white; cursor:pointer; }
+    .build-content { min-height:350px; display:grid; place-items:center; padding:35px; text-align:center; background:radial-gradient(ellipse at 50% 20%,#34442a,#172017 65%); }
+    .build-content h2 { margin:9px 0; font-size:clamp(34px,7vw,58px); letter-spacing:-.06em; }
+    .build-content p { max-width:560px; color:#bdc7b3; line-height:1.7; }
+    .build-kicker { color:var(--gold); font:800 10px ui-monospace,monospace; letter-spacing:.15em; text-transform:uppercase; }
+    .build-pills { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:16px; }
+    .build-pills span { padding:7px 9px; border:1px solid #536747; border-radius:5px; color:#d6dfcc; font:10px ui-monospace,monospace; }
+    footer { display:flex; justify-content:space-between; gap:12px; margin-top:34px; padding-top:15px; border-top:1px solid #ffffff18; color:#839078; font:10px ui-monospace,monospace; letter-spacing:.08em; text-transform:uppercase; }
+    [hidden] { display:none !important; }
+    @media(max-width:760px) {
+      .shell { width:calc(100% - 24px); padding-top:15px; }
+      .hero { padding-top:42px; }
+      .versions { grid-template-columns:1fr; }
+      .version { min-height:320px; }
+      .section-heading { align-items:start; flex-direction:column; }
+      .action-bar { align-items:stretch; flex-direction:column; }
+      .launch { width:100%; }
+      .topnote { font-size:9px; }
+      footer { flex-direction:column; }
+      .scene { height:112px; }
+    }
+    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand"><div class="mark">G</div><span>Browser preservation project</span></div>
+      <div class="topnote">FINAL DRIVE // HTML5<br>VERSION SELECTOR</div>
+    </header>
+
+    <main id="selector">
+      <section class="hero">
+        <div class="eyebrow">Two editions · One ride</div>
+        <h1>Final <span>Drive</span></h1>
+        <p class="subtitle">Choose how you want to return to the Geep. The project is being developed in two separate directions: a modern HD rebuild and a classic-style HTML5 reconstruction.</p>
+        <div class="scene" aria-hidden="true">
+          <div class="sun"></div><div class="ridge back"></div><div class="ridge"></div><div class="track"></div>
+          <div class="geep"><div class="geep-cab"></div><div class="geep-body"></div><i class="wheel one"></i><i class="wheel two"></i></div>
+        </div>
+      </section>
+
+      <div class="section-heading"><h2>Select your version</h2><p>Choose a build · 01 / 02</p></div>
+
+      <section class="versions" aria-label="Available editions">
+        <article class="version selected" data-version="remastered" role="button" tabindex="0" aria-pressed="true">
+          <div class="version-head"><span class="tag">01 / Remastered</span><span class="status">In development</span></div>
+          <div class="art"><div class="sun"></div><div class="geep"><div class="geep-cab"></div><div class="geep-body"></div><i class="wheel one"></i><i class="wheel two"></i></div></div>
+          <h3>Remastered HD</h3>
+          <p class="desc">A modern rebuild focused on fullscreen play, sharper visuals, improved lighting, higher-resolution presentation and updated controls — while keeping the original game's spirit.</p>
+          <div class="features"><span>FULLSCREEN</span><span>HD VISUALS</span><span>MODERN CONTROLS</span><span>NEW RENDERING</span></div>
+          <div class="version-foot"><strong>Modern edition</strong><span class="radio"></span></div>
+        </article>
+
+        <article class="version classic-card" data-version="classic" role="button" tabindex="0" aria-pressed="false">
+          <div class="version-head"><span class="tag classic">02 / Classic</span><span class="status">In development</span></div>
+          <div class="art classic"><div class="sun"></div><div class="geep"><div class="geep-cab"></div><div class="geep-body"></div><i class="wheel one"></i><i class="wheel two"></i></div></div>
+          <h3>Classic HTML5</h3>
+          <p class="desc">A browser reconstruction that aims to preserve the original low-poly look, framing and old-school feel of the Director projector, without requiring the original EXE or Shockwave plug-in.</p>
+          <div class="features"><span>ORIGINAL-STYLE 3D</span><span>LOW-POLY LOOK</span><span>HTML5 PORT</span><span>NO SHOCKWAVE</span></div>
+          <div class="version-foot"><strong>Classic edition</strong><span class="radio"></span></div>
+        </article>
+      </section>
+
+      <section class="action-bar" aria-live="polite">
+        <div class="selection"><small>Selected edition</small><strong id="selectedName">Remastered HD</strong></div>
+        <button class="launch" id="openBuild" type="button">Open selected edition ↗</button>
+      </section>
+      <p class="notice">Development preview: neither game engine is connected yet. This page is the version selector only; the original executable, game assets and soundtrack are not included here.</p>
+    </main>
+
+    <section class="build-view" id="buildView" aria-live="polite">
+      <div class="build-panel">
+        <div class="build-bar"><strong id="buildLabel">REMASTERED HD</strong><button class="back" id="back" type="button">← Back to versions</button></div>
+        <div class="build-content">
+          <div>
+            <div class="build-kicker">Selected build · Engine not connected</div>
+            <h2 id="buildTitle">Remastered HD</h2>
+            <p id="buildDescription">The HD game engine will be connected here after the driving scene, vehicle handling, camera, sound and fullscreen flow have been rebuilt.</p>
+            <div class="build-pills" id="buildPills"><span>Fullscreen target</span><span>HD rendering</span><span>Modern controls</span></div>
+          </div>
+        </div>
+      </div>
+      <p class="notice">This is a development placeholder, not a playable build yet.</p>
+    </section>
+
+    <footer><span>GFD // HTML5 preservation project</span><span>Original era: 2001 · Browser rebuild in progress</span></footer>
+  </div>
+
+  <script>
+    (() => {
+      const cards = [...document.querySelectorAll(".version")];
+      const selector = document.getElementById("selector");
+      const buildView = document.getElementById("buildView");
+      const selectedName = document.getElementById("selectedName");
+      const openBuild = document.getElementById("openBuild");
+      const back = document.getElementById("back");
+      const buildLabel = document.getElementById("buildLabel");
+      const buildTitle = document.getElementById("buildTitle");
+      const buildDescription = document.getElementById("buildDescription");
+      const buildPills = document.getElementById("buildPills");
+      let selected = "remastered";
+
+      const editions = {
+        remastered: {
+          name: "Remastered HD",
+          label: "REMASTERED HD // DEVELOPMENT",
+          description: "The HD game engine will be connected here after the new 3D scene, vehicle handling, camera, sound and fullscreen flow have been rebuilt.",
+          pills: ["Fullscreen target", "HD rendering", "Modern controls"]
+        },
+        classic: {
+          name: "Classic HTML5",
+          label: "CLASSIC HTML5 // DEVELOPMENT",
+          description: "The classic port will be connected here after the Director movie, 3D assets, physics behaviour and original camera framing have been reconstructed for modern browsers.",
+          pills: ["Original-style 3D", "Low-poly look", "HTML5 reconstruction"]
+        }
+      };
+
+      function choose(version) {
+        selected = version;
+        cards.forEach(card => {
+          const active = card.dataset.version === version;
+          card.classList.toggle("selected", active);
+          card.setAttribute("aria-pressed", String(active));
+        });
+        selectedName.textContent = editions[version].name;
+      }
+
+      function showBuild(version, updateHistory = true) {
+        const edition = editions[version];
+        if (!edition) return;
+        choose(version);
+        buildLabel.textContent = edition.label;
+        buildTitle.textContent = edition.name;
+        buildDescription.textContent = edition.description;
+        buildPills.replaceChildren(...edition.pills.map(label => {
+          const span = document.createElement("span");
+          span.textContent = label;
+          return span;
+        }));
+        selector.hidden = true;
+        buildView.classList.add("active");
+        if (updateHistory) history.pushState({version}, "", "?version=" + version);
+        window.scrollTo({top:0, behavior:"smooth"});
+      }
+
+      function showSelector(updateHistory = true) {
+        buildView.classList.remove("active");
+        selector.hidden = false;
+        if (updateHistory && location.search) history.pushState({}, "", location.pathname);
+        window.scrollTo({top:0, behavior:"smooth"});
+      }
+
+      cards.forEach(card => {
+        const activate = () => choose(card.dataset.version);
+        card.addEventListener("click", activate);
+        card.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            activate();
+          }
+        });
+      });
+
+      openBuild.addEventListener("click", () => showBuild(selected));
+      back.addEventListener("click", () => showSelector());
+      window.addEventListener("popstate", () => {
+        const version = new URLSearchParams(location.search).get("version");
+        if (version && editions[version]) showBuild(version, false);
+        else showSelector(false);
+      });
+
+      const initial = new URLSearchParams(location.search).get("version");
+      if (initial && editions[initial]) showBuild(initial, false);
+    })();
+  </script>
+</body>
+</html>
