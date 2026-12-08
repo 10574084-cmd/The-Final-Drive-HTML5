@@ -2,62 +2,79 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#11150f">
-<meta name="description" content="Gorillaz Final Drive HTML5 preservation and port project.">
-<title>Final Drive — HTML5 Preservation Project</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10140f">
+<meta name="description" content="Play the original Gorillaz Final Drive Director movie in a browser-compatible Shockwave runtime.">
+<title>Gorillaz — Final Drive HTML5</title>
 <style>
-:root{color-scheme:dark;--bg:#10140f;--panel:#1a2119;--panel2:#20291d;--line:#46533b;--lime:#d0f178;--gold:#e4bd68;--text:#f1f0e7;--muted:#aeb8a5;--soft:#839078}
-*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;background:radial-gradient(ellipse at 50% -15%,#52613b 0,transparent 45%),linear-gradient(145deg,#10140f,#171e15 58%,#10140f)}
-.shell{width:min(1040px,calc(100% - 32px));margin:auto;padding:22px 0 38px}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-bottom:16px;border-bottom:1px solid #ffffff20}.brand{display:flex;align-items:center;gap:11px;color:var(--muted);font-size:11px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}.mark{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--lime);border-radius:10px;color:var(--lime);font-size:19px;font-weight:950;transform:rotate(-5deg)}.tiny{color:#b8c2aa;text-align:right;font:700 10px/1.6 ui-monospace,monospace;letter-spacing:.12em}
-.hero{text-align:center;padding:54px 0 28px}.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #718552;border-radius:99px;padding:7px 12px;color:var(--lime);background:#1b2518;font:800 10px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 13px #d0f17899}h1{margin:19px 0 12px;font-size:clamp(45px,8vw,82px);line-height:.9;letter-spacing:-.075em;font-weight:950;text-transform:uppercase}h1 span{display:block;color:var(--lime)}.lead{max-width:670px;margin:auto;color:#c0c8b8;font-size:14px;line-height:1.75}
-.notice{margin:12px 0 28px;padding:14px 16px;border:1px solid #887344;border-radius:11px;background:#2a2418;color:#f0dca7;font-size:13px;line-height:1.6}.notice strong{display:block;margin-bottom:4px;color:#f5d88c;font:800 10px ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase}
-.heading{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:26px 0 13px}.heading h2{margin:0;font-size:17px;letter-spacing:-.03em}.heading span{color:var(--soft);font:10px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
-.editions{display:grid;grid-template-columns:1fr 1fr;gap:14px}.card{min-height:240px;padding:19px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(150deg,#222c1e,#171e16 75%)}.cardhead{display:flex;justify-content:space-between;align-items:center;gap:8px}.tag{padding:6px 8px;border:1px solid #738652;border-radius:5px;color:var(--lime);font:800 9px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}.tag.gold{color:var(--gold);border-color:#887344}.status{color:#e4bd68;font:800 9px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}.card h3{margin:20px 0 8px;font-size:25px;letter-spacing:-.05em}.card p{margin:0;color:#b8c2af;font-size:12px;line-height:1.7}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}.chips span{padding:5px 7px;border:1px solid #4b5840;border-radius:5px;color:#d0d7c8;font:9px ui-monospace,monospace}
-.panel{margin-top:22px;border:1px solid var(--line);border-radius:14px;background:#172017;overflow:hidden}.panelhead{padding:13px 16px;border-bottom:1px solid #ffffff18;background:#222c1e;font:800 10px ui-monospace,monospace;letter-spacing:.13em;color:var(--lime);text-transform:uppercase}.panelbody{padding:16px}.facts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.fact{padding:12px;border:1px solid #34412e;border-radius:9px;background:#1d281a}.fact small{display:block;margin-bottom:5px;color:#91a080;font:9px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}.fact strong{font-size:13px;overflow-wrap:anywhere}.names{display:flex;flex-wrap:wrap;gap:7px;margin-top:13px}.names span{padding:6px 8px;border:1px solid #4b5840;border-radius:5px;color:#d0d7c8;font:10px ui-monospace,monospace}
-.steps{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.step{padding:12px 13px;border:1px solid #34412e;border-radius:9px;background:#1b2518}.step b{display:block;margin-bottom:5px;color:var(--gold);font:800 10px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}.step p{margin:0;color:#b8c2af;font-size:12px;line-height:1.6}
-.links{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.links a{color:var(--lime);text-decoration:none;border-bottom:1px solid #718552;padding-bottom:2px;font-size:12px}.links a:hover{color:white}
-footer{display:flex;justify-content:space-between;gap:12px;margin-top:30px;padding-top:14px;border-top:1px solid #ffffff18;color:#839078;font:10px ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase}
-@media(max-width:700px){.editions,.facts,.steps{grid-template-columns:1fr}.hero{padding-top:38px}.heading{align-items:start;flex-direction:column}.top{align-items:flex-start}.tiny{font-size:9px}footer{flex-direction:column}}
+:root{color-scheme:dark;--bg:#10140f;--panel:#1a2119;--panel2:#20291d;--line:#46533b;--lime:#d0f178;--gold:#e4bd68;--text:#f1f0e7;--muted:#aeb8a5;--soft:#839078;--red:#e78d78}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+#menu{min-height:100vh;padding:22px clamp(14px,4vw,48px) 38px;background:radial-gradient(ellipse at 50% -15%,#52613b 0,transparent 48%),linear-gradient(145deg,#10140f,#171e15 58%,#10140f)}
+.shell{width:min(1050px,100%);margin:auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid #ffffff20}.brand{display:flex;align-items:center;gap:11px;color:var(--muted);font-size:11px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}.mark{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--lime);border-radius:10px;color:var(--lime);font-size:19px;font-weight:950;transform:rotate(-5deg)}.topnote{color:#b8c2aa;text-align:right;font:700 10px/1.6 ui-monospace,monospace;letter-spacing:.12em}
+.hero{text-align:center;padding:48px 0 23px}.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #718552;border-radius:99px;padding:7px 12px;color:var(--lime);background:#1b2518;font:800 10px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 13px #d0f17899}h1{margin:19px 0 12px;font-size:clamp(43px,8vw,78px);line-height:.9;letter-spacing:-.075em;font-weight:950;text-transform:uppercase}h1 span{display:block;color:var(--lime)}.lead{max-width:690px;margin:auto;color:#c0c8b8;font-size:14px;line-height:1.75}
+.notice{margin:14px 0 25px;padding:13px 15px;border:1px solid #887344;border-radius:10px;background:#292317;color:#ebd9aa;font-size:12px;line-height:1.65}.notice b{color:#f4d98f;display:block;margin-bottom:3px;font:800 10px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+.section-title{display:flex;justify-content:space-between;align-items:end;gap:12px;margin:24px 0 12px}.section-title h2{margin:0;font-size:17px;letter-spacing:-.03em}.section-title small{color:var(--soft);font:10px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}
+.editions{display:grid;grid-template-columns:1fr 1fr;gap:13px}.edition{min-height:225px;padding:18px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(150deg,#222c1e,#171e16 75%);cursor:pointer;transition:border-color .16s,transform .16s}.edition:hover{border-color:#8cae5a;transform:translateY(-2px)}.edition.selected{border-color:var(--lime);box-shadow:inset 0 0 0 1px #d0f17835}.edition-head{display:flex;justify-content:space-between;align-items:center;gap:8px}.tag{padding:6px 8px;border:1px solid #738652;border-radius:5px;color:var(--lime);font:800 9px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}.tag.gold{color:var(--gold);border-color:#887344}.status{color:#b7c8a0;font:800 9px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}.edition h3{margin:22px 0 8px;font-size:24px;letter-spacing:-.05em}.edition p{margin:0;color:#b8c2af;font-size:12px;line-height:1.7}.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}.chips span{padding:5px 7px;border:1px solid #4b5840;border-radius:5px;color:#d0d7c8;font:9px ui-monospace,monospace}.edition-foot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:11px;border-top:1px solid #ffffff16;color:var(--lime);font:800 10px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}.classic .edition-foot{color:var(--gold)}.radio{width:16px;height:16px;border:1px solid #84936e;border-radius:50%;display:inline-grid;place-items:center}.selected .radio:after{content:"";width:8px;height:8px;border-radius:50%;background:var(--lime)}
+.source-panel{margin-top:20px;border:1px solid var(--line);border-radius:14px;background:#172017;overflow:hidden}.panel-head{padding:12px 15px;border-bottom:1px solid #ffffff18;background:#222c1e;color:var(--lime);font:800 10px ui-monospace,monospace;letter-spacing:.13em;text-transform:uppercase}.panel-body{padding:15px}.drop{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px;border:1px dashed #708653;border-radius:10px;background:#1d281a;transition:.15s}.drop.dragging{background:#293a20;border-color:var(--lime)}.drop-main{min-width:0}.drop strong{display:block;font-size:13px}.drop p{margin:5px 0 0;color:#aeb9a2;font-size:11px;line-height:1.5}.browse{flex:0 0 auto;border:0;border-radius:8px;padding:10px 13px;background:var(--lime);color:#172012;font-size:11px;font-weight:900;text-transform:uppercase}.browse input{display:none}.file-name{margin-top:10px;color:#c8d5b7;font:11px ui-monospace,monospace;overflow-wrap:anywhere}.status-line{margin-top:10px;color:#d4c17d;font:11px ui-monospace,monospace;line-height:1.6}.error{margin-top:10px;padding:10px;border:1px solid #89584b;border-radius:8px;background:#321f1b;color:#ffd0c4;font-size:11px;line-height:1.6}.error[hidden]{display:none}
+.startbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-top:15px;padding:15px;border:1px solid #48553d;border-radius:11px;background:#182017}.selection small{display:block;color:#8c9983;font:10px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}.selection strong{display:block;margin-top:4px;font-size:14px}.launch{border:0;border-radius:8px;padding:13px 18px;background:var(--lime);color:#172012;font-size:12px;font-weight:950;letter-spacing:.05em;text-transform:uppercase}.launch:disabled{opacity:.4;cursor:not-allowed}.fineprint{max-width:850px;margin:13px auto 0;color:#919d88;font-size:10px;line-height:1.65;text-align:center}.links{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;margin-top:17px}.links a{color:#b9d77b;font-size:11px;text-decoration:none;border-bottom:1px solid #718552;padding-bottom:2px}.links a:hover{color:white}
+#gameShell{position:fixed;inset:0;z-index:10000;background:#050605;display:flex;align-items:center;justify-content:center;overflow:hidden}#gameShell[hidden]{display:none}.player-frame{position:relative;display:flex;align-items:stretch;justify-content:center;width:min(100vw,133.333vh);height:min(100vh,75vw);aspect-ratio:4/3;background:#000;overflow:hidden}.game-host{width:100%;height:100%;min-width:0;min-height:0;background:#000;overflow:hidden}.game-host embed{display:block;width:100%;height:100%;border:0;background:#000}.remastered .player-frame{filter:saturate(1.06) contrast(1.025)}.classic .player-frame{filter:none}.game-bar{position:absolute;z-index:10002;top:10px;left:10px;right:10px;display:flex;align-items:center;justify-content:space-between;gap:10px;pointer-events:none}.game-label{padding:7px 10px;border:1px solid #ffffff35;border-radius:6px;background:#080b08c9;color:#d5e4bd;font:800 9px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}.game-controls{display:flex;gap:7px;pointer-events:auto}.game-controls button{border:1px solid #ffffff45;border-radius:6px;padding:8px 10px;background:#080b08dc;color:#fff;font-size:10px;font-weight:800}.game-controls button:hover{border-color:var(--lime);color:var(--lime)}.game-help{position:absolute;z-index:10002;bottom:10px;left:10px;right:10px;display:flex;justify-content:center;pointer-events:none}.game-help span{padding:6px 9px;border:1px solid #ffffff25;border-radius:5px;background:#080b08b8;color:#bac4b0;font:9px ui-monospace,monospace;text-align:center}.game-status{position:absolute;z-index:10003;left:10px;bottom:43px;max-width:min(650px,calc(100% - 20px));padding:6px 9px;border-radius:5px;background:#080b08d9;color:#e6d69a;font:10px ui-monospace,monospace;line-height:1.4}
+@media(max-width:700px){#menu{padding:15px 12px 28px}.hero{padding-top:35px}.editions{grid-template-columns:1fr}.edition{min-height:200px}.drop{align-items:flex-start;flex-direction:column}.browse{width:100%;text-align:center}.startbar{align-items:stretch;flex-direction:column}.launch{width:100%}.topnote{font-size:9px}.player-frame{width:min(100vw,133.333vh);height:min(100vh,75vw)}.game-controls button{padding:7px 8px;font-size:9px}.game-bar{top:6px;left:6px;right:6px}.game-status{left:6px;bottom:40px}} 
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
-<div class="shell">
-<header class="top"><div class="brand"><div class="mark">G</div><span>Browser preservation project</span></div><div class="tiny">FINAL DRIVE // HTML5<br>SOURCE-BASED PORT</div></header>
-<section class="hero">
- <div class="eyebrow">Original source identified</div>
- <h1>Final <span>Drive</span></h1>
- <p class="lead">A two-edition HTML5 port project built around the original Director game data — not a replacement driving game with invented scenery.</p>
-</section>
-<div class="notice"><strong>Port status · Not playable yet</strong>The original executable has been inspected and its embedded Director movie and Xtra dependencies identified. The actual movie scripts, 3D cast, physics and audio still need to be decoded and converted. Neither edition is being presented as playable until it uses recovered original game data.</div>
-<div class="heading"><h2>Planned editions</h2><span>Both require the original game data</span></div>
-<section class="editions">
- <article class="card"><div class="cardhead"><span class="tag">01 / Remastered</span><span class="status">Not playable yet</span></div><h3>Remastered HD</h3><p>The original game reconstructed for modern browsers with fullscreen presentation, higher-resolution rendering and improved visual clarity. Its course, vehicle, behaviour and music must come from the recovered original data.</p><div class="chips"><span>FULLSCREEN TARGET</span><span>HD RENDERING</span><span>ORIGINAL GAMEPLAY</span></div></article>
- <article class="card"><div class="cardhead"><span class="tag gold">02 / Classic</span><span class="status">Not playable yet</span></div><h3>Classic HTML5</h3><p>A browser port that preserves the early-2000s Director look, original framing, models, course and movement as closely as the recovered assets and scripts allow.</p><div class="chips"><span>ORIGINAL-STYLE 3D</span><span>DIRECTOR DATA</span><span>HTML5 / WEBGL</span></div></article>
-</section>
-<section class="panel">
- <div class="panelhead">Verified source-file findings</div>
- <div class="panelbody">
-  <div class="facts">
-   <div class="fact"><small>Projector</small><strong>Macromedia Director 8.5.1r102</strong></div>
-   <div class="fact"><small>Embedded movie name</small><strong>geepgamefull.dir</strong></div>
-   <div class="fact"><small>Physics dependency</small><strong>Havok.x32</strong></div>
-   <div class="fact"><small>3D dependency</small><strong>Shockwave 3D Asset.x32</strong></div>
-  </div>
-  <div class="names"><span>GeepSimFinal</span><span>9Havok Physics Scene</span><span>WorldB</span><span>DefaultView</span><span>ChangeRes</span><span>IntroMusic (internal reference)</span></div>
+<main id="menu">
+ <div class="shell">
+  <header class="topbar"><div class="brand"><div class="mark">G</div><span>Director game preservation</span></div><div class="topnote">FINAL DRIVE // HTML5<br>ORIGINAL-MOVIE PLAYER</div></header>
+  <section class="hero">
+   <div class="eyebrow">Original game data · Browser runtime</div>
+   <h1>Final <span>Drive</span></h1>
+   <p class="lead">Load the original Director projector you supplied. The browser extracts its embedded movie locally and passes that movie to a Shockwave-compatible WebAssembly player.</p>
+  </section>
+  <div class="notice"><b>Important: source-based playback</b>This build no longer substitutes a made-up Jeep or invented course. It uses the Director movie extracted from your original ZIP. Playback depends on the browser emulator's compatibility with this particular game's Lingo, Shockwave 3D and Havok behaviour.</div>
+  <div class="section-title"><h2>Choose presentation</h2><small>Same original movie · Different display mode</small></div>
+  <section class="editions" aria-label="Presentation modes">
+   <article class="edition selected" data-mode="remastered" data-name="Remastered HD presentation" role="button" tabindex="0" aria-pressed="true">
+    <div class="edition-head"><span class="tag">01 / Remastered</span><span class="status">Fullscreen · smooth scale</span></div>
+    <h3>Remastered HD</h3>
+    <p>Runs the original movie in a fullscreen, high-DPI browser presentation with smooth scaling and a clean widescreen player frame. It does not replace the original models or textures.</p>
+    <div class="chips"><span>FULLSCREEN</span><span>HIGH-DPI OUTPUT</span><span>ORIGINAL GAMEPLAY</span></div>
+    <div class="edition-foot"><span>Select presentation</span><span class="radio"></span></div>
+   </article>
+   <article class="edition classic" data-mode="classic" data-name="Classic original presentation" role="button" tabindex="0" aria-pressed="false">
+    <div class="edition-head"><span class="tag gold">02 / Classic</span><span class="status">Original framing</span></div>
+    <h3>Classic HTML5</h3>
+    <p>Runs the same original Director movie with its classic 4:3 framing and unfiltered early-2000s presentation. No custom replacement scenery is inserted.</p>
+    <div class="chips"><span>4:3 FRAME</span><span>ORIGINAL ASSETS</span><span>DIRECTOR EMULATION</span></div>
+    <div class="edition-foot"><span>Select presentation</span><span class="radio"></span></div>
+   </article>
+  </section>
+  <section class="source-panel">
+   <div class="panel-head">Load the original game file</div>
+   <div class="panel-body">
+    <div class="drop" id="dropZone">
+     <div class="drop-main"><strong>Choose gorillaz_final_drive.zip or gorillaz_final_drive.exe</strong><p>You can also select an extracted .dxr, .dir or .dcr file. The ZIP/EXE is processed in this browser tab; the file is not uploaded to GitHub or another server.</p></div>
+     <label class="browse">Browse files<input id="sourceFile" type="file" accept=".zip,.exe,.dxr,.dir,.dcr,application/zip,application/x-msdownload"></label>
+    </div>
+    <div class="file-name" id="fileName">No source file selected.</div>
+    <div class="status-line" id="loaderStatus" role="status" aria-live="polite">Select the ZIP or EXE you uploaded earlier.</div>
+    <div class="error" id="loaderError" role="alert" hidden></div>
+   </div>
+  </section>
+  <section class="startbar">
+   <div class="selection"><small>Selected presentation</small><strong id="selectedMode">Remastered HD presentation</strong></div>
+   <button class="launch" id="launchGame" type="button" disabled>Launch original game ↗</button>
+  </section>
+  <p class="fineprint">The embedded movie is extracted locally from the original Windows Director projector. The web runtime is DirPlayer, an independent Shockwave/Director emulator. A successful movie load does not guarantee every Havok, sound or 3D feature matches the original Windows projector. The original soundtrack will only play if the movie and emulator expose it correctly.</p>
+  <div class="links"><a href="https://github.com/10574084-cmd/The-Final-Drive-HTML5">Source repository</a><a href="https://github.com/igorlira/dirplayer-rs">DirPlayer source and compatibility</a><a href="https://github.com/igorlira/dirplayer-rs/releases">DirPlayer releases</a></div>
  </div>
+</main>
+<section id="gameShell" class="remastered" hidden aria-label="Original Gorillaz Final Drive player">
+ <div class="player-frame"><div class="game-host" id="gameHost"></div></div>
+ <div class="game-bar"><div class="game-label" id="gameModeLabel">FINAL DRIVE · REMASTERED PRESENTATION</div><div class="game-controls"><button id="fullscreenGame" type="button">⛶ FULLSCREEN</button><button id="exitGame" type="button">✕ CHANGE FILE</button></div></div>
+ <div class="game-status" id="gameStatus">Waiting for Director runtime…</div>
+ <div class="game-help"><span>Original game controls are handled by the Director movie.</span></div>
 </section>
-<section class="panel">
- <div class="panelhead">What remains before a faithful port</div>
- <div class="panelbody"><div class="steps">
-  <div class="step"><b>01 · Decode Director movie</b><p>Recover the movie structure, cast members and Lingo scripts from the embedded Director data.</p></div>
-  <div class="step"><b>02 · Recover original assets</b><p>Identify the original Shockwave 3D models, textures, sounds and scene layout. Names alone are not enough.</p></div>
-  <div class="step"><b>03 · Rebuild the runtime</b><p>Translate the original control flow, vehicle behaviour, camera, collision and physics into browser-native code.</p></div>
-  <div class="step"><b>04 · Make both editions</b><p>Validate a faithful classic build first, then add the HD renderer and fullscreen launch flow.</p></div>
- </div></div>
-</section>
-<div class="links"><a href="https://github.com/10574084-cmd/The-Final-Drive-HTML5">Repository</a><a href="https://github.com/10574084-cmd/The-Final-Drive-HTML5/actions">Build / Pages status</a><a href="https://github.com/ProjectorRays/ProjectorRays">ProjectorRays documentation</a></div>
-<footer><span>Unofficial preservation project</span><span>2001 source · HTML5 conversion in progress</span></footer>
-</div>
+<script src="source-loader.js"></script>
 </body>
 </html>
