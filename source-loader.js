@@ -21,7 +21,8 @@
     audioContext: null,
     audioResume: null,
     audioSuspend: null,
-    audioGuardInstalled: false
+    audioGuardInstalled: false,
+    movieDelivered: false
   };
 
   const $ = id => document.getElementById(id);
@@ -389,42 +390,58 @@
 
     const movie = data.slice(movieOffset, movieOffset + movieSize);
     const movieView = new DataView(movie.buffer, movie.byteOffset, movie.byteLength);
+    // The embedded movie has its own byte-order marker. Do not assume it
+    // always uses the same byte order as the outer Windows projector.
+    const movieSignature = String.fromCharCode(...movie.subarray(0, 4));
+    const movieLittle = movieSignature === "XFIR" || movieSignature === "FFIR";
+    const movieBig = movieSignature === "RIFX" || movieSignature === "RIFF";
+    if (!movieLittle && !movieBig) {
+      throw new Error("The extracted resource has an unknown Director byte-order signature.");
+    }
     const movieTag = (offset) => {
       if (offset < 0 || offset + 4 > movie.length) throw new Error("Truncated embedded movie.");
       let value = String.fromCharCode(...movie.subarray(offset, offset + 4));
-      return little ? value.split("").reverse().join("") : value;
+      return movieLittle ? value.split("").reverse().join("") : value;
+    };
+    const movieU16 = offset => {
+      if (offset < 0 || offset + 2 > movie.length) throw new Error("Truncated embedded movie map.");
+      return movieView.getUint16(offset, movieLittle);
+    };
+    const movieU32 = offset => {
+      if (offset < 0 || offset + 4 > movie.length) throw new Error("Truncated embedded movie map.");
+      return movieView.getUint32(offset, movieLittle);
     };
 
-    if (movieTag(0) !== "XFIR" && movieTag(0) !== "RIFX") {
+    if (movieTag(0) !== "RIFX" && movieTag(0) !== "RIFF") {
       throw new Error("The extracted resource is not a Director movie container.");
     }
 
     // Convert projector-relative mmap offsets to movie-relative offsets,
     // matching the established Director projector extraction procedure.
-    const mapEntryLength = movieView.getUint16(0x36, little);
-    const mapEntryCount = movieView.getUint32(0x3c, little) - 1;
-    const movieRelativeBase = movieView.getUint32(0x54, little);
+    const mapEntryLength = movieU16(0x36);
+    const mapEntryCount = movieU32(0x3c) - 1;
+    const movieRelativeBase = movieU32(0x54);
 
     if (mapEntryLength < 4 || mapEntryCount > 100000 ||
         0x68 + mapEntryCount * mapEntryLength > movie.length) {
       throw new Error("The embedded movie's mmap table is invalid.");
     }
 
-    movieView.setUint32(0x18, mmapPos, little);
+    movieView.setUint32(0x18, mmapPos, movieLittle);
     for (let i = 0; i < mapEntryCount; i++) {
       const pos = 0x68 + i * mapEntryLength;
-      const absolute = movieView.getUint32(pos, little);
+      const absolute = movieU32(pos);
       if (absolute) {
         if (absolute < movieRelativeBase) {
           throw new Error("The embedded movie contains an invalid relative mmap offset.");
         }
-        movieView.setUint32(pos, absolute - movieRelativeBase, little);
+        movieView.setUint32(pos, absolute - movieRelativeBase, movieLittle);
       }
     }
 
     // The projector trailer's final word is not part of the standalone movie.
-    if (movie.length >= 4 && movieView.getUint32(movie.length - 4, little) !== 0) {
-      movieView.setUint32(movie.length - 4, 0, little);
+    if (movie.length >= 4 && movieU32(movie.length - 4) !== 0) {
+      movieView.setUint32(movie.length - 4, 0, movieLittle);
     }
 
     if (movieTag(mmapPos) !== "mmap") {
@@ -604,21 +621,37 @@
           } catch (_) {
             return state.fetchRestore(input, init);
           }
-          if (state.movieUrl && requestUrl === state.movieUrl && method.toUpperCase() === "GET") {
-            return new Response(state.movieBytes.slice(), {
-              status: 200,
-              headers: {
-                "Content-Type": "application/x-director",
-                "Content-Length": String(state.movieBytes.byteLength),
-                "Cache-Control": "no-store"
+          if (state.movieUrl && method.toUpperCase() === "GET") {
+            try {
+              const requested = new URL(requestUrl, document.baseURI);
+              const target = new URL(state.movieUrl, document.baseURI);
+              // Ignore query-string differences: DirPlayer may normalize a
+              // URL before fetching, but the virtual movie path is stable.
+              if (requested.origin === target.origin &&
+                  decodeURIComponent(requested.pathname).toLowerCase() ===
+                  decodeURIComponent(target.pathname).toLowerCase()) {
+                state.movieDelivered = true;
+                setGameStatus("Original movie bytes delivered to DirPlayer (" +
+                  (state.movieBytes.byteLength / 1048576).toFixed(2) + " MB). Waiting for Director to parse it…");
+                return new Response(state.movieBytes.slice(), {
+                  status: 200,
+                  headers: {
+                    "Content-Type": "application/x-director",
+                    "Content-Length": String(state.movieBytes.byteLength),
+                    "Cache-Control": "no-store"
+                  }
+                });
               }
-            });
+            } catch (error) {
+              console.warn("Could not compare the virtual movie request URL:", error);
+            }
           }
           return state.fetchRestore(input, init);
         };
       }
+      state.movieDelivered = false;
       state.movieUrl = new URL(
-        "runtime/" + encodeURIComponent(state.outputName) + "?localSession=" + Date.now(),
+        "runtime/" + encodeURIComponent(state.outputName),
         document.baseURI
       ).href;
 
@@ -632,6 +665,11 @@
       gameHost.appendChild(embed);
 
       setGameStatus("DirPlayer is loading " + state.outputName + "…");
+      window.setTimeout(() => {
+        if (!gameShell.hidden && !state.movieDelivered) {
+          setGameStatus("DirPlayer has not requested the virtual movie file. The player handoff or URL is failing before file parsing.");
+        }
+      }, 12000);
     } catch (e) {
       console.error(e);
       showError(e?.message || "The game could not be started.");
