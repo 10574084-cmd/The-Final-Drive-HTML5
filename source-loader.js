@@ -24,6 +24,7 @@
   const launch = $("launchGame");
   const fileName = $("fileName");
   const status = $("loaderStatus");
+  const gameStatus = $("gameStatus");
   const error = $("loaderError");
   const chooser = $("editionChooser");
   const gameShell = $("gameShell");
@@ -34,6 +35,10 @@
 
   function setStatus(message) {
     status.textContent = message;
+  }
+
+  function setGameStatus(message) {
+    if (gameStatus) gameStatus.textContent = message;
   }
 
   function showError(message) {
@@ -352,6 +357,10 @@
     menu.hidden = true;
     gameShell.hidden = false;
     setStatus("Starting the original Director movie…");
+    setGameStatus("Requesting fullscreen and starting the original movie…");
+    $("gameModeLabel").textContent = state.mode === "classic"
+      ? "FINAL DRIVE · CLASSIC ORIGINAL PRESENTATION"
+      : "FINAL DRIVE · REMASTERED HD PRESENTATION";
 
     try {
       await fullscreenRequest;
@@ -376,11 +385,12 @@
       embed.style.cssText = "display:block;width:100%;height:100%;border:0;background:#000;";
       gameHost.appendChild(embed);
 
-      setStatus("DirPlayer is loading " + state.outputName + "…");
+      setGameStatus("DirPlayer is loading " + state.outputName + "…");
     } catch (e) {
       console.error(e);
       showError(e?.message || "The game could not be started.");
       setStatus("Could not start the original movie.");
+      setGameStatus("Runtime failed to start. Return and check the selected source.");
       menu.hidden = false;
       gameShell.hidden = true;
     }
@@ -398,16 +408,11 @@
   });
 
   function returnToMenu() {
-    gameHost.replaceChildren();
-    gameShell.hidden = true;
-    menu.hidden = false;
+    // Reload to unmount DirPlayer's React/WASM player cleanly.
     if (document.fullscreenElement) {
       document.exitFullscreen().catch(() => {});
     }
-    if (state.movieUrl) {
-      URL.revokeObjectURL(state.movieUrl);
-      state.movieUrl = null;
-    }
+    window.location.reload();
   }
 
   exitButton.addEventListener("click", returnToMenu);
