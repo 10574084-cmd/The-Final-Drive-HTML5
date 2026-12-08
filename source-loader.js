@@ -372,9 +372,42 @@
       await loadRuntime();
       if (!window.DirPlayer) throw new Error("The DirPlayer runtime is unavailable.");
 
-      if (state.movieUrl) URL.revokeObjectURL(state.movieUrl);
-      const blob = new Blob([state.movieBytes], { type: "application/x-director" });
-      state.movieUrl = URL.createObjectURL(blob);
+      // Give Director a stable, same-origin virtual filename instead of a
+      // blob: URL. This preserves a useful moviePath/movieName for Lingo.
+      // The exact movie request is intercepted locally; no bytes are uploaded.
+      if (!state.fetchRestore) {
+        state.fetchRestore = window.fetch.bind(window);
+        window.fetch = async function(input, init) {
+          let requestUrl = "";
+          let method = "GET";
+          try {
+            if (input instanceof Request) {
+              requestUrl = input.url;
+              method = input.method;
+            } else {
+              requestUrl = new URL(String(input), document.baseURI).href;
+              method = (init && init.method) || "GET";
+            }
+          } catch (_) {
+            return state.fetchRestore(input, init);
+          }
+          if (state.movieUrl && requestUrl === state.movieUrl && method.toUpperCase() === "GET") {
+            return new Response(state.movieBytes.slice(), {
+              status: 200,
+              headers: {
+                "Content-Type": "application/x-director",
+                "Content-Length": String(state.movieBytes.byteLength),
+                "Cache-Control": "no-store"
+              }
+            });
+          }
+          return state.fetchRestore(input, init);
+        };
+      }
+      state.movieUrl = new URL(
+        "runtime/" + encodeURIComponent(state.outputName) + "?localSession=" + Date.now(),
+        document.baseURI
+      ).href;
 
       gameHost.replaceChildren();
       const embed = document.createElement("embed");
