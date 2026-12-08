@@ -16,7 +16,12 @@
     movieBytes: null,
     movieUrl: null,
     mode: "remastered",
-    runtimeReady: false
+    runtimeReady: false,
+    audioMuted: true,
+    audioContext: null,
+    audioResume: null,
+    audioSuspend: null,
+    audioGuardInstalled: false
   };
 
   const $ = id => document.getElementById(id);
@@ -32,6 +37,7 @@
   const menu = $("menu");
   const exitButton = $("exitGame");
   const fullscreenButton = $("fullscreenGame");
+  const audioButton = $("audioToggle");
 
   function setStatus(message) {
     status.textContent = message;
@@ -49,6 +55,67 @@
   function clearError() {
     error.hidden = true;
     error.textContent = "";
+  }
+
+  function updateAudioButton() {
+    if (!audioButton) return;
+    audioButton.textContent = state.audioMuted ? "SOUND OFF" : "MUTE SOUND";
+    audioButton.setAttribute("aria-pressed", String(!state.audioMuted));
+    audioButton.setAttribute("aria-label", state.audioMuted ? "Enable original game audio" : "Mute original game audio");
+  }
+
+  function setAudioMuted(muted) {
+    state.audioMuted = !!muted;
+    const action = state.audioMuted ? state.audioSuspend : state.audioResume;
+    if (action) {
+      try {
+        Promise.resolve(action()).catch(error => console.warn("Audio state change failed:", error));
+      } catch (error) {
+        console.warn("Audio state change failed:", error);
+      }
+    }
+    updateAudioButton();
+  }
+
+  function installAudioGuard() {
+    if (state.audioGuardInstalled) return;
+    const NativeAudioContext = window.AudioContext || window.webkitAudioContext;
+    if (typeof NativeAudioContext !== "function") return;
+
+    const GuardedAudioContext = new Proxy(NativeAudioContext, {
+      construct(target, args) {
+        const context = Reflect.construct(target, args, target);
+        if (!state.audioContext) {
+          const nativeResume = context.resume.bind(context);
+          const nativeSuspend = context.suspend.bind(context);
+          state.audioContext = context;
+          state.audioResume = nativeResume;
+          state.audioSuspend = nativeSuspend;
+
+          // DirPlayer creates its WebAudio context after its own "Click to Play"
+          // gesture. Keep that context suspended until the user enables sound.
+          try {
+            Object.defineProperty(context, "resume", {
+              configurable: true,
+              value: () => state.audioMuted ? Promise.resolve() : nativeResume()
+            });
+          } catch (error) {
+            console.warn("Could not guard the audio context:", error);
+          }
+          if (state.audioMuted) nativeSuspend().catch(error => console.warn("Could not mute audio:", error));
+          updateAudioButton();
+        }
+        return context;
+      }
+    });
+
+    try {
+      window.AudioContext = GuardedAudioContext;
+      if ("webkitAudioContext" in window) window.webkitAudioContext = GuardedAudioContext;
+      state.audioGuardInstalled = true;
+    } catch (error) {
+      console.warn("Could not install the safe audio default:", error);
+    }
   }
 
   function findSequence(bytes, signature, start = 0, end = bytes.length) {
@@ -239,10 +306,15 @@
       const storedOffset = u32(pos + 8);
       const chunkOffset = storedOffset ? storedOffset - relativeBase : 0;
 
-      if (entryTag === "File" && storedOffset) {
-        if (chunkOffset < 0 || chunkOffset + 8 > data.length) continue;
-        files.push({ offset: chunkOffset, size: chunkSize });
+      if (entryTag === "File") {
+        // Preserve every File slot, including zero-offset entries. The
+        // projector dictionary is paired with this list by index; skipping
+        // an empty slot shifts every later filename onto the wrong resource.
+        files.push({ offset: chunkOffset, size: chunkSize, storedOffset });
       } else if (entryTag === "Dict" && storedOffset) {
+        if (chunkOffset < 0 || chunkOffset + chunkSize > data.length) {
+          throw new Error("The projector dictionary points outside the embedded resource data.");
+        }
         if (chunkOffset < 0 || chunkOffset + chunkSize > data.length) continue;
         const dict = data.subarray(chunkOffset, chunkOffset + chunkSize);
         if (dict.length < 0x30) continue;
@@ -303,6 +375,9 @@
 
     if (!selected) {
       throw new Error("The projector resource map did not list geepgamefull.dir or another Director movie.");
+    }
+    if (!selected.file.offset) {
+      throw new Error("The geepgamefull entry has no valid embedded-file offset. The original projector map cannot be extracted safely.");
     }
 
     const movieOffset = selected.file.offset;
@@ -370,7 +445,10 @@
         movieBytes: movie.length,
         container: movieTag(0),
         movieType: fileType,
-        mmapValidated: true
+        mmapValidated: true,
+        resourceFileCount: files.length,
+        dictionaryNameCount: names.length,
+        selectedResourceOffset: movieOffset
       }
     };
   }
@@ -477,6 +555,11 @@
       return;
     }
 
+    // Keep any noisy or unsupported audio silent until the user chooses
+    // to enable the original soundtrack.
+    installAudioGuard();
+    setAudioMuted(true);
+
     // Request fullscreen synchronously from the Play-button gesture.
     const fullscreenRequest = gameShell.requestFullscreen
       ? gameShell.requestFullscreen({ navigationUI: "hide" })
@@ -560,6 +643,11 @@
   }
 
   launch.addEventListener("click", startGame);
+
+  if (audioButton) {
+    audioButton.addEventListener("click", () => setAudioMuted(!state.audioMuted));
+    updateAudioButton();
+  }
 
   fullscreenButton.addEventListener("click", async () => {
     try {
