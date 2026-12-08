@@ -30,7 +30,9 @@ The browser loader reconstructs the Director movie container from this specific 
 
 The browser runtime is **DirPlayer**, an independent Shockwave/Director emulator written in Rust and WebAssembly. It supports Director movie files such as DXR and includes ongoing Shockwave 3D and physics work. This is a better fit for preserving the original scripts and movie data than replacing the game with newly invented scenery.
 
-However, not every Xtra or game is guaranteed to work in an emulator. The Final Drive movie still needs in-browser compatibility testing. In particular, correct gameplay, Havok behaviour, sound, and the original music must be verified in the actual player before calling the port complete.
+However, not every Xtra or game is guaranteed to work in an emulator. The upstream DirPlayer compatibility list currently classifies **Gorillaz: Final Drive** as **Partial** and has a dedicated browser end-to-end regression test for this title. That test loads the movie, clicks menu sprite 8 to enter the 3D scene, lets the car settle, sends a Space input, and compares start/gameplay snapshots. This proves the upstream project is actively testing this exact game, but it does not mean all gameplay, physics, rendering or sound is complete. See the upstream [Tested Movies list](https://github.com/igorlira/dirplayer-rs/wiki/Tested-Movies) and [Final Drive test source](https://github.com/igorlira/dirplayer-rs/blob/main/vm-rust/tests/e2e/gorillaz/finaldrive.rs).
+
+In this repository, the browser extracts the Director movie locally from the user's ZIP/EXE, serves it under a same-origin virtual movie URL through a local fetch handler, and lets DirPlayer load it. The original file bytes are not uploaded. Correct gameplay, Havok behaviour, sound, and original music still need to be checked with the supplied projector in a real browser before calling the port complete.
 
 The Pages workflow downloads the official DirPlayer polyfill and Xtra registry into the deployment artifact. The bundle is not committed to this repository. See the upstream project and its GPL-3.0 licence:
 - https://github.com/igorlira/dirplayer-rs
