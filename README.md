@@ -1,44 +1,28 @@
 # The Final Drive HTML5
 
-A browser-based preservation and rebuild project for **Gorillaz: Final Drive**.
+An unofficial browser driving-game reconstruction with two selectable visual editions.
 
-## Two planned editions
+## Play
 
-### 1. Remastered HD
-A modern reconstruction targeting:
-- Fullscreen presentation and responsive layouts
-- Higher-resolution 3D assets and improved lighting
-- Updated vehicle handling, camera and controls
-- Browser-native audio integration
+Open `index.html` from a static web host (such as GitHub Pages). Choose an edition, then press **Play selected version**. The play click requests browser fullscreen; the browser may refuse fullscreen when its policy does not allow it, in which case use the in-game Fullscreen button.
 
-### 2. Classic HTML5
-A separate browser reconstruction targeting:
-- The original low-poly visual style and camera framing
-- The original course and vehicle behaviour as closely as the recovered data allows
-- HTML5/WebGL instead of the legacy Director projector and Shockwave plug-in
+## Editions
 
-## Current status
+- **Remastered HD** — high-DPI, smooth rendering and a modern widescreen presentation.
+- **Classic HTML5** — reduced internal resolution and pixelated low-poly presentation inspired by the early-2000s look.
 
-The repository currently contains the **version selector and development landing screen**. Neither edition is playable yet. The game engines, driving scene, assets, physics and soundtrack have not been integrated.
+Both editions use a small, self-contained WebGL driving prototype. Controls: W/Up accelerates, S/Down brakes or reverses, A/Left and D/Right steer, Space jumps, P pauses. Touch buttons are provided on smaller screens.
 
-The supplied ZIP was inspected as an archive; it contains a Windows projector executable. The executable is not included in this repository, and this website does not run it. A browser port requires extracting and understanding the Director movie and rebuilding its runtime behaviour for modern web technology.
+## Important status and source notes
 
-## Development plan
+This is a playable browser reconstruction/prototype, not a byte-for-byte port of the original Director game. The supplied ZIP contains only `gorillaz_final_drive.exe`; the original Director movie, cast assets and soundtrack have not been cleanly extracted into redistributable web assets. The current scene therefore uses newly generated low-poly geometry, a procedural road, scenery, ramps and a Jeep-like vehicle. The original game music is not included.
 
-1. Inspect and document the Director projector's movie, cast, 3D assets, scripts and Xtras.
-2. Reconstruct the Classic HTML5 edition with an old-school low-poly presentation.
-3. Build the Remastered HD edition on the same gameplay specification with improved visuals.
-4. Add controls, fullscreen flow, audio and responsive performance.
-5. Verify both builds in current desktop and mobile browsers.
+A faithful classic conversion still requires correctly extracting and inspecting the Director movie/cast, identifying its Shockwave 3D models and scripts, and rebuilding the relevant gameplay and physics in HTML5/WebGL. The original EXE is not executed by this page.
 
-## Run locally
+## Deployment
 
-Open `index.html` in a browser, or serve the repository with any static web server.
+GitHub Actions in `.github/workflows/pages.yml` publishes the repository root to GitHub Pages when `main` changes. In Settings → Pages, use **GitHub Actions** as the source.
 
-## GitHub Pages
+## Rights
 
-The workflow in `.github/workflows/pages.yml` deploys the root of the repository to GitHub Pages whenever changes are pushed to `main`. In repository Settings → Pages, select **GitHub Actions** as the deployment source if it is not already selected.
-
-## Rights and attribution
-
-This is an unofficial fan preservation/rebuild project and is not affiliated with or endorsed by Gorillaz or its rights holders. Game executables, artwork, models, music and other original assets are not bundled in this repository. Original copyrighted assets and soundtrack should only be redistributed when the project has the necessary permission or licence.
+Unofficial fan-made project; not affiliated with or endorsed by Gorillaz or its rights holders. No original game executables, artwork, models or soundtrack are included. Use original protected assets only with permission or an applicable licence.
