@@ -27,6 +27,18 @@ jobs:
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
+      - name: Download DirPlayer browser runtime
+        run: |
+          mkdir -p vendor
+          curl --fail --location --retry 3 --retry-delay 2 \
+            https://dirplayer-rs.s3.us-west-2.amazonaws.com/dirplayer-polyfill-latest.js \
+            --output vendor/dirplayer-polyfill.js
+          curl --fail --location --retry 3 --retry-delay 2 \
+            https://raw.githubusercontent.com/igorlira/dirplayer-rs/main/public/xtra-registry.json \
+            --output vendor/xtra-registry.json
+          test -s vendor/dirplayer-polyfill.js
+          test -s vendor/xtra-registry.json
+
       - name: Upload site
         uses: actions/upload-pages-artifact@v3
         with:
