@@ -163,84 +163,214 @@
   }
 
   function extractDirectorMovieFromProjector(exeBytes) {
-    // This is the exact 32-bit Windows Director 8.5 projector layout
-    // identified in the uploaded Gorillaz Final Drive executable.
-    if (exeBytes.length < 64 || exeBytes[0] !== 0x4d || exeBytes[1] !== 0x5a) {
+    // Parse the Director projector's embedded resource map. Do not synthesize
+    // a movie header: the projector contains a complete embedded XFIR/RIFX movie.
+    if (exeBytes.length < 128 || exeBytes[0] !== 0x4d || exeBytes[1] !== 0x5a) {
       throw new Error("The selected file is not a Windows projector EXE.");
     }
 
-    const xfir = ascii("XFIR");
-    const lppa = ascii("LPPA");
-    const marker = findSequence(exeBytes, xfir, 32);
+    const findProjectorMovie = () => {
+      for (let i = 0; i <= exeBytes.length - 12; i++) {
+        const sig = exeBytes[i] === 0x58 && exeBytes[i + 1] === 0x46 &&
+          exeBytes[i + 2] === 0x49 && exeBytes[i + 3] === 0x52;
+        const app = exeBytes[i + 8] === 0x4c && exeBytes[i + 9] === 0x50 &&
+          exeBytes[i + 10] === 0x50 && exeBytes[i + 11] === 0x41;
+        if (sig && app) return i;
+      }
+      throw new Error("The Director projector's embedded XFIR/LPPA resource map was not found.");
+    };
 
-    let movieMarker = -1;
-    for (let i = marker; i >= 0 && i < exeBytes.length - 12; i = findSequence(exeBytes, xfir, i + 1)) {
-      if (i + 12 <= exeBytes.length &&
-          exeBytes[i + 8] === lppa[0] &&
-          exeBytes[i + 9] === lppa[1] &&
-          exeBytes[i + 10] === lppa[2] &&
-          exeBytes[i + 11] === lppa[3]) {
-        movieMarker = i;
-        break;
+    const projectorOffset = findProjectorMovie();
+    const data = exeBytes.subarray(projectorOffset);
+    const little = data[0] === 0x58; // XFIR stores chunk tags and numbers little-endian.
+    const view = new DataView(data.buffer, data.byteOffset, data.byteLength);
+
+    const need = (offset, length, label) => {
+      if (offset < 0 || length < 0 || offset + length > data.length) {
+        throw new Error("The projector resource map is truncated while reading " + label + ".");
+      }
+    };
+    const u16 = (offset, endian = little) => {
+      need(offset, 2, "a 16-bit value");
+      return view.getUint16(offset, endian);
+    };
+    const u32 = (offset, endian = little) => {
+      need(offset, 4, "a 32-bit value");
+      return view.getUint32(offset, endian);
+    };
+    const tag = (offset) => {
+      need(offset, 4, "a chunk tag");
+      let value = String.fromCharCode(...data.subarray(offset, offset + 4));
+      return little ? value.split("").reverse().join("") : value;
+    };
+    const write32 = (offset, value) => {
+      need(offset, 4, "a map offset");
+      view.setUint32(offset, value >>> 0, little);
+    };
+
+    if (tag(0) !== "XFIR" && tag(0) !== "RIFX") {
+      throw new Error("The embedded Director container has an unknown signature.");
+    }
+    if (tag(0x0c) !== "imap") {
+      throw new Error("The embedded Director movie has no valid imap chunk.");
+    }
+
+    const mmapPos = 0x2c;
+    if (tag(mmapPos) !== "mmap") {
+      throw new Error("The projector resource map does not contain mmap at the expected location.");
+    }
+
+    const resourceEntryLength = u16(mmapPos + 0x0a);
+    const resourceCount = u32(mmapPos + 0x10);
+    const entriesPos = mmapPos + 0x20;
+    need(entriesPos, resourceCount * resourceEntryLength, "the projector resource entries");
+    if (resourceEntryLength < 12 || resourceCount > 100000) {
+      throw new Error("The projector resource map has invalid dimensions.");
+    }
+
+    const relativeBase = u32(entriesPos + 8);
+    const files = [];
+    let names = [];
+
+    for (let i = 0; i < resourceCount; i++) {
+      const pos = entriesPos + i * resourceEntryLength;
+      const entryTag = tag(pos);
+      const chunkSize = u32(pos + 4) + 8;
+      const storedOffset = u32(pos + 8);
+      const chunkOffset = storedOffset ? storedOffset - relativeBase : 0;
+
+      if (entryTag === "File" && storedOffset) {
+        if (chunkOffset < 0 || chunkOffset + 8 > data.length) continue;
+        files.push({ offset: chunkOffset, size: chunkSize });
+      } else if (entryTag === "Dict" && storedOffset) {
+        if (chunkOffset < 0 || chunkOffset + chunkSize > data.length) continue;
+        const dict = data.subarray(chunkOffset, chunkOffset + chunkSize);
+        if (dict.length < 0x30) continue;
+
+        let dictEndian = little;
+        let tocLength = new DataView(dict.buffer, dict.byteOffset, dict.byteLength)
+          .getUint32(8, dictEndian);
+        if (tocLength > 0x10000) {
+          dictEndian = !dictEndian;
+          tocLength = new DataView(dict.buffer, dict.byteOffset, dict.byteLength)
+            .getUint32(8, dictEndian);
+        }
+        const dv = new DataView(dict.buffer, dict.byteOffset, dict.byteLength);
+        const dictU16 = p => {
+          if (p < 0 || p + 2 > dict.length) throw new Error("Truncated projector dictionary.");
+          return dv.getUint16(p, dictEndian);
+        };
+        const dictU32 = p => {
+          if (p < 0 || p + 4 > dict.length) throw new Error("Truncated projector dictionary.");
+          return dv.getUint32(p, dictEndian);
+        };
+
+        const nameCount = dictU32(0x18);
+        if (nameCount > 100000) throw new Error("The projector dictionary contains an invalid name count.");
+        let cursor = 0x20 + tocLength;
+        const unknownLength = dictU16(cursor);
+        cursor += 2 + Math.max(0, unknownLength - 0x12);
+        names = [];
+
+        for (let n = 0; n < nameCount; n++) {
+          const length = dictU32(cursor);
+          cursor += 4;
+          if (length > 4096 || cursor + length > dict.length) {
+            throw new Error("A filename in the projector dictionary is invalid.");
+          }
+          const bytes = dict.subarray(cursor, cursor + length);
+          let name;
+          try {
+            name = new TextDecoder("utf-8", {fatal:true}).decode(bytes);
+          } catch (_) {
+            name = new TextDecoder("windows-1252").decode(bytes);
+          }
+          names.push(name);
+          cursor += length + ((4 - (length % 4)) % 4);
+        }
       }
     }
 
-    if (movieMarker < 0) {
-      throw new Error("Could not find the embedded Director movie marker in this projector.");
+    if (!names.length || !files.length) {
+      throw new Error("The projector's File/Dict entries could not be read.");
     }
 
-    const movieDataStart = movieMarker + 12;
-    const xfirs = ascii("XFIR");
-    const movieChunk = ascii("39VM");
-    const castChunk = ascii("59CM");
-    let firstChunk = -1;
+    const pairs = names.map((name, index) => ({name, file:files[index]}))
+      .filter(item => item.file);
+    const selected = pairs.find(item => /geepgamefull/i.test(item.name)) ||
+      pairs.find(item => /\.dir$/i.test(item.name)) ||
+      pairs.find(item => /\.dxr$/i.test(item.name));
 
-    for (let i = findSequence(exeBytes, xfirs, movieDataStart);
-         i >= 0 && i < exeBytes.length - 12;
-         i = findSequence(exeBytes, xfirs, i + 1)) {
-      const idMatches =
-        (exeBytes[i + 8] === movieChunk[0] &&
-         exeBytes[i + 9] === movieChunk[1] &&
-         exeBytes[i + 10] === movieChunk[2] &&
-         exeBytes[i + 11] === movieChunk[3]) ||
-        (exeBytes[i + 8] === castChunk[0] &&
-         exeBytes[i + 9] === castChunk[1] &&
-         exeBytes[i + 10] === castChunk[2] &&
-         exeBytes[i + 11] === castChunk[3]);
+    if (!selected) {
+      throw new Error("The projector resource map did not list geepgamefull.dir or another Director movie.");
+    }
 
-      if (idMatches) {
-        firstChunk = i;
-        break;
+    const movieOffset = selected.file.offset;
+    need(movieOffset, 8, "the embedded movie header");
+    const movieSize = u32(movieOffset + 4) + 8;
+    if (movieSize < 0x70 || movieOffset + movieSize > data.length) {
+      throw new Error("The embedded Director movie has an invalid size.");
+    }
+
+    const movie = data.slice(movieOffset, movieOffset + movieSize);
+    const movieView = new DataView(movie.buffer, movie.byteOffset, movie.byteLength);
+    const movieTag = (offset) => {
+      if (offset < 0 || offset + 4 > movie.length) throw new Error("Truncated embedded movie.");
+      let value = String.fromCharCode(...movie.subarray(offset, offset + 4));
+      return little ? value.split("").reverse().join("") : value;
+    };
+
+    if (movieTag(0) !== "XFIR" && movieTag(0) !== "RIFX") {
+      throw new Error("The extracted resource is not a Director movie container.");
+    }
+
+    // Convert projector-relative mmap offsets to movie-relative offsets,
+    // matching the established Director projector extraction procedure.
+    const mapEntryLength = movieView.getUint16(0x36, little);
+    const mapEntryCount = movieView.getUint32(0x3c, little) - 1;
+    const movieRelativeBase = movieView.getUint32(0x54, little);
+
+    if (mapEntryLength < 4 || mapEntryCount > 100000 ||
+        0x68 + mapEntryCount * mapEntryLength > movie.length) {
+      throw new Error("The embedded movie's mmap table is invalid.");
+    }
+
+    movieView.setUint32(0x18, mmapPos, little);
+    for (let i = 0; i < mapEntryCount; i++) {
+      const pos = 0x68 + i * mapEntryLength;
+      const absolute = movieView.getUint32(pos, little);
+      if (absolute) {
+        if (absolute < movieRelativeBase) {
+          throw new Error("The embedded movie contains an invalid relative mmap offset.");
+        }
+        movieView.setUint32(pos, absolute - movieRelativeBase, little);
       }
     }
 
-    if (firstChunk < 20) {
-      throw new Error("The Director movie chunk map could not be located.");
+    // The projector trailer's final word is not part of the standalone movie.
+    if (movie.length >= 4 && movieView.getUint32(movie.length - 4, little) !== 0) {
+      movieView.setUint32(movie.length - 4, 0, little);
     }
 
-    const mapOffset = firstChunk - 20;
-    const header = new Uint8Array(32);
-    header.set(xfir, 0);
-    writeU32LE(header, 4, exeBytes.length - 8);
-    header.set(movieChunk, 8);
-    header.set(ascii("pami"), 12);
-    writeU32LE(header, 16, 24);
-    writeU32LE(header, 20, 1);
-    writeU32LE(header, 24, mapOffset);
-    writeU32LE(header, 28, 1923);
+    if (movieTag(mmapPos) !== "mmap") {
+      throw new Error("Extraction validation failed: expected a real mmap chunk in the extracted movie.");
+    }
 
-    const output = new Uint8Array(exeBytes.length);
-    output.set(header, 0);
-    output.set(exeBytes.subarray(32), 32);
+    const fileType = movieTag(8);
+    const extension = fileType === "MV93" ? ".dxr" :
+      fileType === "FGDM" ? ".dcr" : ".dir";
 
     return {
-      bytes: output,
-      filename: "geepgamefull.dxr",
+      bytes: movie,
+      filename: selected.name.replace(/^.*[\\/]/, "").replace(/\.[^.]+$/, extension),
       details: {
-        projectorVersion: "Director 8.5.1r102",
-        movieChunkOffset: firstChunk,
-        mapOffset,
-        outputBytes: output.length
+        projectorVersion: "Director projector",
+        embeddedMovie: selected.name,
+        movieChunkOffset: movieOffset,
+        movieBytes: movie.length,
+        container: movieTag(0),
+        movieType: fileType,
+        mmapValidated: true
       }
     };
   }
