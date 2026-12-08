@@ -1,277 +1,59 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#11150f">
-  <meta name="description" content="The Final Drive HTML5 project — choose between a modern HD rebuild and a classic-style browser port.">
-  <title>Gorillaz — Final Drive | HTML5 Project</title>
-  <style>
-    :root {
-      color-scheme: dark;
-      --bg: #10140f;
-      --panel: #1a2119;
-      --panel-2: #20291d;
-      --line: #46533b;
-      --lime: #d0f178;
-      --gold: #e4bd68;
-      --text: #f1f0e7;
-      --muted: #aeb8a5;
-      --soft: #7e8974;
-    }
-    * { box-sizing: border-box; }
-    html { min-height: 100%; background: var(--bg); }
-    body {
-      margin: 0;
-      min-height: 100vh;
-      color: var(--text);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background:
-        radial-gradient(ellipse at 50% -15%, #52613b 0%, transparent 45%),
-        linear-gradient(145deg, #10140f, #171e15 58%, #10140f);
-    }
-    button { font: inherit; }
-    .shell { width: min(1120px, calc(100% - 36px)); margin: auto; padding: 24px 0 34px; }
-    .topbar { display:flex; justify-content:space-between; align-items:center; gap:16px; border-bottom:1px solid #ffffff20; padding-bottom:16px; }
-    .brand { display:flex; align-items:center; gap:11px; color:var(--muted); font-size:11px; font-weight:850; letter-spacing:.14em; text-transform:uppercase; }
-    .mark { width:36px; height:36px; display:grid; place-items:center; border:1px solid var(--lime); border-radius:10px; color:var(--lime); font-weight:950; font-size:19px; transform:rotate(-5deg); }
-    .topnote { color:#b8c2aa; text-align:right; font:700 10px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing:.12em; }
-    .hero { text-align:center; padding:58px 0 28px; }
-    .eyebrow { display:inline-flex; align-items:center; gap:8px; border:1px solid #718552; border-radius:99px; padding:7px 12px; color:var(--lime); background:#1b2518; font:800 10px ui-monospace, monospace; letter-spacing:.14em; text-transform:uppercase; }
-    .eyebrow:before { content:""; width:7px; height:7px; border-radius:50%; background:var(--lime); box-shadow:0 0 13px #d0f17899; }
-    h1 { margin:20px 0 12px; font-size:clamp(44px, 8vw, 86px); line-height:.88; letter-spacing:-.075em; font-weight:950; text-transform:uppercase; }
-    h1 span { display:block; color:var(--lime); }
-    .subtitle { max-width:650px; margin:0 auto; color:#c0c8b8; font-size:15px; line-height:1.7; }
-    .scene { position:relative; height:142px; max-width:760px; overflow:hidden; margin:32px auto 0; border:1px solid #ffffff18; border-radius:15px; background:linear-gradient(#35432b,#1b2519 72%); }
-    .sun { position:absolute; top:18px; right:15%; width:42px; height:42px; border-radius:50%; background:#e2ca7e; box-shadow:0 0 38px #e2ca7e44; }
-    .ridge { position:absolute; bottom:0; left:-5%; width:110%; height:100px; background:#48583a; clip-path:polygon(0 67%,14% 36%,26% 55%,42% 13%,57% 52%,71% 21%,85% 58%,100% 29%,100% 100%,0 100%); }
-    .ridge.back { height:78px; background:#2a3928; opacity:.9; transform:translateX(-8%); }
-    .track { position:absolute; z-index:1; bottom:-47px; left:35%; width:30%; height:180px; background:#5c5b4a; transform:perspective(100px) rotateX(25deg); border-left:2px solid #a1a080; border-right:2px solid #a1a080; }
-    .track:after { content:""; position:absolute; left:49%; top:0; width:3px; height:100%; background:repeating-linear-gradient(to bottom,#f0dfa0 0 12px,transparent 12px 25px); }
-    .geep { position:absolute; z-index:2; left:50%; bottom:24px; width:136px; height:48px; transform:translateX(-50%); filter:drop-shadow(0 8px 7px #000a); }
-    .geep-body { position:absolute; left:10px; right:8px; bottom:9px; height:25px; border:2px solid #171b11; border-radius:8px 11px 5px 5px; background:linear-gradient(150deg,#d5bd69,#84713b); }
-    .geep-cab { position:absolute; left:43px; top:0; width:52px; height:30px; border:3px solid #171b11; border-radius:8px 8px 2px 2px; background:linear-gradient(145deg,#bdc69a,#65734e); transform:skew(-8deg); }
-    .wheel { position:absolute; bottom:0; width:26px; height:26px; border:4px solid #73805e; border-radius:50%; background:#151813; box-shadow:inset 0 0 0 3px #30382a; }
-    .wheel.one { left:18px; } .wheel.two { right:15px; }
-    .section-heading { display:flex; justify-content:space-between; align-items:end; gap:14px; margin:35px 0 14px; }
-    .section-heading h2 { margin:0; font-size:18px; letter-spacing:-.03em; }
-    .section-heading p { margin:0; color:var(--soft); font:10px ui-monospace,monospace; letter-spacing:.12em; text-transform:uppercase; }
-    .versions { display:grid; grid-template-columns:1fr 1fr; gap:15px; }
-    .version {
-      display:flex; flex-direction:column; min-height:350px; padding:21px;
-      border:1px solid var(--line); border-radius:16px;
-      background:linear-gradient(150deg,#222c1e,#171e16 75%);
-      cursor:pointer; outline:none; transition:transform .18s,border-color .18s,box-shadow .18s;
-    }
-    .version:hover,.version:focus-visible { transform:translateY(-3px); border-color:#9bbd5e; box-shadow:0 14px 36px #0006; }
-    .version.selected { border-color:var(--lime); box-shadow:inset 0 0 0 1px #d0f17835,0 0 0 2px #d0f17820; }
-    .version-head,.version-foot { display:flex; justify-content:space-between; align-items:center; gap:10px; }
-    .tag { padding:6px 8px; border:1px solid #738652; border-radius:5px; color:var(--lime); font:800 9px ui-monospace,monospace; letter-spacing:.12em; text-transform:uppercase; }
-    .tag.classic { color:var(--gold); border-color:#887344; }
-    .status { color:#c6cdbd; font:700 9px ui-monospace,monospace; letter-spacing:.1em; text-transform:uppercase; }
-    .art { position:relative; height:105px; overflow:hidden; margin:18px 0 15px; border-radius:10px; background:linear-gradient(130deg,#4a5839,#263525 60%,#172018); }
-    .art:before,.art:after { content:""; position:absolute; inset:auto -5% -28px; height:80px; background:#172118; clip-path:polygon(0 55%,16% 16%,31% 57%,48% 8%,63% 54%,81% 17%,100% 48%,100% 100%,0 100%); }
-    .art:after { height:47px; bottom:-15px; background:#69754c; opacity:.7; }
-    .art .sun { top:16px; right:38px; width:32px; height:32px; }
-    .art .geep { bottom:20px; transform:translateX(-50%) scale(.7); }
-    .art.classic { background:repeating-linear-gradient(90deg,#283521 0 17px,#2d3924 17px 34px); image-rendering:pixelated; }
-    .art.classic .sun { width:27px; height:27px; border-radius:3px; box-shadow:none; background:#d5bd71; }
-    .version h3 { margin:0 0 8px; font-size:25px; letter-spacing:-.05em; }
-    .desc { margin:0; max-width:470px; color:#b8c2af; font-size:13px; line-height:1.65; }
-    .features { display:flex; flex-wrap:wrap; gap:7px; margin:15px 0 19px; }
-    .features span { padding:5px 7px; border:1px solid #4b5840; border-radius:5px; color:#d0d7c8; font:10px ui-monospace,monospace; }
-    .version-foot { margin-top:auto; padding-top:14px; border-top:1px solid #ffffff16; }
-    .version-foot strong { color:var(--lime); font:800 10px ui-monospace,monospace; letter-spacing:.1em; text-transform:uppercase; }
-    .classic-card .version-foot strong { color:var(--gold); }
-    .radio { width:17px; height:17px; display:grid; place-items:center; border:1px solid #84936e; border-radius:50%; }
-    .selected .radio:after { content:""; width:8px; height:8px; border-radius:50%; background:var(--lime); }
-    .action-bar { display:flex; align-items:center; justify-content:space-between; gap:18px; margin-top:18px; padding:17px; border:1px solid #48553d; border-radius:13px; background:#182017; }
-    .selection { display:flex; flex-direction:column; gap:4px; }
-    .selection small { color:var(--soft); font:10px ui-monospace,monospace; letter-spacing:.12em; text-transform:uppercase; }
-    .selection strong { font-size:15px; }
-    .launch { border:0; border-radius:8px; padding:14px 19px; background:var(--lime); color:#172012; font-weight:950; letter-spacing:.05em; text-transform:uppercase; cursor:pointer; }
-    .launch:hover { filter:brightness(1.08); }
-    .notice { max-width:800px; margin:17px auto 0; color:#919d88; font-size:11px; line-height:1.65; text-align:center; }
-    .build-view { display:none; margin-top:40px; }
-    .build-view.active { display:block; }
-    .build-panel { overflow:hidden; border:1px solid var(--line); border-radius:16px; background:#172017; }
-    .build-bar { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:13px 15px; border-bottom:1px solid #ffffff18; background:#222c1e; }
-    .build-bar strong { color:var(--lime); font:800 10px ui-monospace,monospace; letter-spacing:.12em; }
-    .back { border:0; border-radius:7px; padding:8px 10px; background:#3a4532; color:white; cursor:pointer; }
-    .build-content { min-height:350px; display:grid; place-items:center; padding:35px; text-align:center; background:radial-gradient(ellipse at 50% 20%,#34442a,#172017 65%); }
-    .build-content h2 { margin:9px 0; font-size:clamp(34px,7vw,58px); letter-spacing:-.06em; }
-    .build-content p { max-width:560px; color:#bdc7b3; line-height:1.7; }
-    .build-kicker { color:var(--gold); font:800 10px ui-monospace,monospace; letter-spacing:.15em; text-transform:uppercase; }
-    .build-pills { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:16px; }
-    .build-pills span { padding:7px 9px; border:1px solid #536747; border-radius:5px; color:#d6dfcc; font:10px ui-monospace,monospace; }
-    footer { display:flex; justify-content:space-between; gap:12px; margin-top:34px; padding-top:15px; border-top:1px solid #ffffff18; color:#839078; font:10px ui-monospace,monospace; letter-spacing:.08em; text-transform:uppercase; }
-    [hidden] { display:none !important; }
-    @media(max-width:760px) {
-      .shell { width:calc(100% - 24px); padding-top:15px; }
-      .hero { padding-top:42px; }
-      .versions { grid-template-columns:1fr; }
-      .version { min-height:320px; }
-      .section-heading { align-items:start; flex-direction:column; }
-      .action-bar { align-items:stretch; flex-direction:column; }
-      .launch { width:100%; }
-      .topnote { font-size:9px; }
-      footer { flex-direction:column; }
-      .scene { height:112px; }
-    }
-    @media(prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none !important; } }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10140f">
+<meta name="description" content="The Final Drive HTML5 — a browser driving-game reconstruction with classic and remastered visual modes.">
+<title>Gorillaz — Final Drive HTML5</title>
+<style>
+:root{color-scheme:dark;--bg:#10140f;--panel:#1a2119;--line:#46533b;--lime:#d0f178;--gold:#e4bd68;--text:#f1f0e7;--muted:#aeb8a5}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button{font:inherit;cursor:pointer}button:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+#menu{min-height:100vh;padding:22px clamp(14px,4vw,48px) 36px;background:radial-gradient(ellipse at 50% -15%,#52613b 0,transparent 48%),linear-gradient(145deg,#10140f,#171e15 58%,#10140f)}
+.shell{width:min(1060px,100%);margin:auto}.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:16px;border-bottom:1px solid #ffffff20}.brand{display:flex;align-items:center;gap:11px;color:var(--muted);font-size:11px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}.mark{width:36px;height:36px;display:grid;place-items:center;border:1px solid var(--lime);border-radius:10px;color:var(--lime);font-weight:950;font-size:19px;transform:rotate(-5deg)}.topnote{color:#b8c2aa;text-align:right;font:700 10px/1.6 ui-monospace,monospace;letter-spacing:.12em}
+.hero{text-align:center;padding:54px 0 24px}.eyebrow{display:inline-flex;align-items:center;gap:8px;border:1px solid #718552;border-radius:99px;padding:7px 12px;color:var(--lime);background:#1b2518;font:800 10px ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase}.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--lime);box-shadow:0 0 13px #d0f17899}h1{margin:19px 0 12px;font-size:clamp(43px,8vw,82px);line-height:.88;letter-spacing:-.075em;font-weight:950;text-transform:uppercase}h1 span{display:block;color:var(--lime)}.subtitle{max-width:650px;margin:auto;color:#c0c8b8;font-size:14px;line-height:1.7}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:28px 0 17px}.card{min-height:275px;padding:19px;border:1px solid var(--line);border-radius:15px;background:linear-gradient(150deg,#222c1e,#171e16 75%);transition:.18s}.card:hover{border-color:#9bbd5e;transform:translateY(-2px)}.card.selected{border-color:var(--lime);box-shadow:inset 0 0 0 1px #d0f17835}.cardhead,.cardfoot{display:flex;justify-content:space-between;align-items:center;gap:10px}.tag{padding:6px 8px;border:1px solid #738652;border-radius:5px;color:var(--lime);font:800 9px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}.tag.classic{color:var(--gold);border-color:#887344}.status{color:#c6cdbd;font:700 9px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}.preview{position:relative;height:88px;overflow:hidden;margin:16px 0 13px;border-radius:9px;background:linear-gradient(130deg,#4a5839,#263525 60%,#172018)}.preview:before,.preview:after{content:"";position:absolute;inset:auto -5% -28px;height:80px;background:#172118;clip-path:polygon(0 55%,16% 16%,31% 57%,48% 8%,63% 54%,81% 17%,100% 48%,100% 100%,0 100%)}.preview:after{height:47px;bottom:-15px;background:#69754c;opacity:.7}.sun{position:absolute;top:12px;right:17%;width:27px;height:27px;border-radius:50%;background:#e2ca7e;box-shadow:0 0 30px #e2ca7e44}.road{position:absolute;z-index:1;left:38%;bottom:-48px;width:24%;height:145px;background:#555747;transform:perspective(100px) rotateX(25deg);border-left:2px solid #aaa98a;border-right:2px solid #aaa98a}.jeep{position:absolute;z-index:2;left:50%;bottom:12px;width:76px;height:29px;transform:translateX(-50%);filter:drop-shadow(0 4px 4px #0009)}.jeep .body{position:absolute;left:4px;right:4px;bottom:5px;height:17px;border:2px solid #171b11;border-radius:5px;background:linear-gradient(150deg,#d5bd69,#84713b)}.jeep .cab{position:absolute;left:25px;top:0;width:29px;height:17px;border:2px solid #171b11;border-radius:5px 5px 1px 1px;background:linear-gradient(145deg,#bdc69a,#65734e)}.wheel{position:absolute;bottom:0;width:15px;height:15px;border:3px solid #73805e;border-radius:50%;background:#151813}.wheel.a{left:9px}.wheel.b{right:9px}.preview.classic{image-rendering:pixelated;background:repeating-linear-gradient(90deg,#283521 0 17px,#2d3924 17px 34px)}.preview.classic .sun{border-radius:2px;box-shadow:none}
+.card h2{margin:0 0 7px;font-size:23px;letter-spacing:-.05em}.card p{margin:0;color:#b8c2af;font-size:12px;line-height:1.65}.chips{display:flex;flex-wrap:wrap;gap:6px;margin:13px 0 15px}.chips span{padding:5px 7px;border:1px solid #4b5840;border-radius:5px;color:#d0d7c8;font:9px ui-monospace,monospace}.cardfoot{padding-top:12px;border-top:1px solid #ffffff16;color:var(--lime);font:800 10px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}.classic-card .cardfoot{color:var(--gold)}.choose{display:flex;align-items:center;gap:8px;background:transparent;color:inherit;border:0;padding:0;font:inherit}.dot{width:16px;height:16px;border:1px solid #84936e;border-radius:50%;display:inline-grid;place-items:center}.selected .dot:after{content:"";width:8px;height:8px;border-radius:50%;background:var(--lime)}
+.actionbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;border:1px solid #48553d;border-radius:12px;background:#182017}.selectedinfo small{display:block;color:#8c9983;font:10px ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase}.selectedinfo strong{display:block;margin-top:4px;font-size:15px}.play{border:0;border-radius:8px;padding:13px 18px;background:var(--lime);color:#172012;font-weight:950;letter-spacing:.05em;text-transform:uppercase}.play:hover{filter:brightness(1.08)}.footnote{max-width:850px;margin:15px auto 0;color:#919d88;font-size:10px;line-height:1.65;text-align:center}
+#game{position:fixed;inset:0;display:none;overflow:hidden;background:#10140f}#game.active{display:block}#view{display:block;width:100%;height:100%;background:linear-gradient(#8eb4c1,#d8c58f 58%,#4d6740);touch-action:none}#game.classic #view{image-rendering:pixelated}#hud{position:absolute;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(10px,2vw,22px);text-shadow:0 2px 4px #000b} .hudtop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.hudbrand,.stats{border:1px solid #ffffff55;border-radius:9px;background:#0a100dcc;backdrop-filter:blur(5px);padding:9px 12px}.hudbrand{font:900 11px ui-monospace,monospace;letter-spacing:.12em}.hudbrand span{display:block;margin-top:3px;color:#c1d2ad;font-size:9px}.stats{display:flex;gap:18px;font:800 11px ui-monospace,monospace}.stat small{display:block;color:#c1d2ad;font-size:8px;letter-spacing:.12em}.stat b{display:block;margin-top:3px;font-size:17px;color:#f4e7b9}.hudbottom{display:flex;justify-content:space-between;align-items:end;gap:12px}.help,.message{max-width:min(470px,65vw);padding:9px 12px;border:1px solid #ffffff45;border-radius:8px;background:#0a100dcc;color:#e6eadc;font:10px/1.5 ui-monospace,monospace}.message{color:#e9d88d;text-align:right}.hudbuttons{position:absolute;top:76px;right:clamp(10px,2vw,22px);pointer-events:auto;display:flex;gap:7px}.hudbuttons button{border:1px solid #ffffff55;border-radius:7px;background:#0a100dcc;color:white;padding:8px 10px;font-size:11px;font-weight:750}.touch{position:absolute;bottom:calc(58px + env(safe-area-inset-bottom));left:12px;right:12px;display:none;justify-content:space-between;pointer-events:none}.touchgroup{display:flex;gap:7px;pointer-events:auto}.touch button{width:52px;height:52px;border:1px solid #ffffff66;border-radius:12px;background:#111a13bd;color:white;font-size:20px;touch-action:none}.touch button:active{background:#53683c}.paused{position:absolute;inset:0;display:none;place-items:center;background:#06100799;backdrop-filter:blur(4px);pointer-events:auto}.paused.show{display:grid}.pausebox{padding:25px 30px;border:1px solid #cfe87b;border-radius:14px;background:#172017;text-align:center}.pausebox h2{margin:0 0 12px;font-size:28px}.pausebox button{margin:4px;border:0;border-radius:7px;padding:10px 14px;background:var(--lime);color:#172012;font-weight:850}.pausebox button.secondary{background:#394435;color:white}
+@media(max-width:700px){.cards{grid-template-columns:1fr}.card{min-height:250px}.hero{padding-top:38px}.actionbar{align-items:stretch;flex-direction:column}.play{width:100%}.stats{gap:10px;padding:8px}.stat b{font-size:14px}.touch{display:flex}.help{max-width:58vw;font-size:9px}.message{max-width:38vw;font-size:9px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
 </head>
 <body>
-  <div class="shell">
-    <header class="topbar">
-      <div class="brand"><div class="mark">G</div><span>Browser preservation project</span></div>
-      <div class="topnote">FINAL DRIVE // HTML5<br>VERSION SELECTOR</div>
-    </header>
-
-    <main id="selector">
-      <section class="hero">
-        <div class="eyebrow">Two editions · One ride</div>
-        <h1>Final <span>Drive</span></h1>
-        <p class="subtitle">Choose how you want to return to the Geep. The project is being developed in two separate directions: a modern HD rebuild and a classic-style HTML5 reconstruction.</p>
-        <div class="scene" aria-hidden="true">
-          <div class="sun"></div><div class="ridge back"></div><div class="ridge"></div><div class="track"></div>
-          <div class="geep"><div class="geep-cab"></div><div class="geep-body"></div><i class="wheel one"></i><i class="wheel two"></i></div>
-        </div>
-      </section>
-
-      <div class="section-heading"><h2>Select your version</h2><p>Choose a build · 01 / 02</p></div>
-
-      <section class="versions" aria-label="Available editions">
-        <article class="version selected" data-version="remastered" role="button" tabindex="0" aria-pressed="true">
-          <div class="version-head"><span class="tag">01 / Remastered</span><span class="status">In development</span></div>
-          <div class="art"><div class="sun"></div><div class="geep"><div class="geep-cab"></div><div class="geep-body"></div><i class="wheel one"></i><i class="wheel two"></i></div></div>
-          <h3>Remastered HD</h3>
-          <p class="desc">A modern rebuild focused on fullscreen play, sharper visuals, improved lighting, higher-resolution presentation and updated controls — while keeping the original game's spirit.</p>
-          <div class="features"><span>FULLSCREEN</span><span>HD VISUALS</span><span>MODERN CONTROLS</span><span>NEW RENDERING</span></div>
-          <div class="version-foot"><strong>Modern edition</strong><span class="radio"></span></div>
-        </article>
-
-        <article class="version classic-card" data-version="classic" role="button" tabindex="0" aria-pressed="false">
-          <div class="version-head"><span class="tag classic">02 / Classic</span><span class="status">In development</span></div>
-          <div class="art classic"><div class="sun"></div><div class="geep"><div class="geep-cab"></div><div class="geep-body"></div><i class="wheel one"></i><i class="wheel two"></i></div></div>
-          <h3>Classic HTML5</h3>
-          <p class="desc">A browser reconstruction that aims to preserve the original low-poly look, framing and old-school feel of the Director projector, without requiring the original EXE or Shockwave plug-in.</p>
-          <div class="features"><span>ORIGINAL-STYLE 3D</span><span>LOW-POLY LOOK</span><span>HTML5 PORT</span><span>NO SHOCKWAVE</span></div>
-          <div class="version-foot"><strong>Classic edition</strong><span class="radio"></span></div>
-        </article>
-      </section>
-
-      <section class="action-bar" aria-live="polite">
-        <div class="selection"><small>Selected edition</small><strong id="selectedName">Remastered HD</strong></div>
-        <button class="launch" id="openBuild" type="button">Open selected edition ↗</button>
-      </section>
-      <p class="notice">Development preview: neither game engine is connected yet. This page is the version selector only; the original executable, game assets and soundtrack are not included here.</p>
-    </main>
-
-    <section class="build-view" id="buildView" aria-live="polite">
-      <div class="build-panel">
-        <div class="build-bar"><strong id="buildLabel">REMASTERED HD</strong><button class="back" id="back" type="button">← Back to versions</button></div>
-        <div class="build-content">
-          <div>
-            <div class="build-kicker">Selected build · Engine not connected</div>
-            <h2 id="buildTitle">Remastered HD</h2>
-            <p id="buildDescription">The HD game engine will be connected here after the driving scene, vehicle handling, camera, sound and fullscreen flow have been rebuilt.</p>
-            <div class="build-pills" id="buildPills"><span>Fullscreen target</span><span>HD rendering</span><span>Modern controls</span></div>
-          </div>
-        </div>
-      </div>
-      <p class="notice">This is a development placeholder, not a playable build yet.</p>
-    </section>
-
-    <footer><span>GFD // HTML5 preservation project</span><span>Original era: 2001 · Browser rebuild in progress</span></footer>
-  </div>
-
-  <script>
-    (() => {
-      const cards = [...document.querySelectorAll(".version")];
-      const selector = document.getElementById("selector");
-      const buildView = document.getElementById("buildView");
-      const selectedName = document.getElementById("selectedName");
-      const openBuild = document.getElementById("openBuild");
-      const back = document.getElementById("back");
-      const buildLabel = document.getElementById("buildLabel");
-      const buildTitle = document.getElementById("buildTitle");
-      const buildDescription = document.getElementById("buildDescription");
-      const buildPills = document.getElementById("buildPills");
-      let selected = "remastered";
-
-      const editions = {
-        remastered: {
-          name: "Remastered HD",
-          label: "REMASTERED HD // DEVELOPMENT",
-          description: "The HD game engine will be connected here after the new 3D scene, vehicle handling, camera, sound and fullscreen flow have been rebuilt.",
-          pills: ["Fullscreen target", "HD rendering", "Modern controls"]
-        },
-        classic: {
-          name: "Classic HTML5",
-          label: "CLASSIC HTML5 // DEVELOPMENT",
-          description: "The classic port will be connected here after the Director movie, 3D assets, physics behaviour and original camera framing have been reconstructed for modern browsers.",
-          pills: ["Original-style 3D", "Low-poly look", "HTML5 reconstruction"]
-        }
-      };
-
-      function choose(version) {
-        selected = version;
-        cards.forEach(card => {
-          const active = card.dataset.version === version;
-          card.classList.toggle("selected", active);
-          card.setAttribute("aria-pressed", String(active));
-        });
-        selectedName.textContent = editions[version].name;
-      }
-
-      function showBuild(version, updateHistory = true) {
-        const edition = editions[version];
-        if (!edition) return;
-        choose(version);
-        buildLabel.textContent = edition.label;
-        buildTitle.textContent = edition.name;
-        buildDescription.textContent = edition.description;
-        buildPills.replaceChildren(...edition.pills.map(label => {
-          const span = document.createElement("span");
-          span.textContent = label;
-          return span;
-        }));
-        selector.hidden = true;
-        buildView.classList.add("active");
-        if (updateHistory) history.pushState({version}, "", "?version=" + version);
-        window.scrollTo({top:0, behavior:"smooth"});
-      }
-
-      function showSelector(updateHistory = true) {
-        buildView.classList.remove("active");
-        selector.hidden = false;
-        if (updateHistory && location.search) history.pushState({}, "", location.pathname);
-        window.scrollTo({top:0, behavior:"smooth"});
-      }
-
-      cards.forEach(card => {
-        const activate = () => choose(card.dataset.version);
-        card.addEventListener("click", activate);
-        card.addEventListener("keydown", event => {
-          if (event.key === "Enter" || event.key === " ") {
-            event.preventDefault();
-            activate();
-          }
-        });
-      });
-
-      openBuild.addEventListener("click", () => showBuild(selected));
-      back.addEventListener("click", () => showSelector());
-      window.addEventListener("popstate", () => {
-        const version = new URLSearchParams(location.search).get("version");
-        if (version && editions[version]) showBuild(version, false);
-        else showSelector(false);
-      });
-
-      const initial = new URLSearchParams(location.search).get("version");
-      if (initial && editions[initial]) showBuild(initial, false);
-    })();
-  </script>
+<main id="menu">
+ <div class="shell">
+  <header class="topbar"><div class="brand"><div class="mark">G</div><span>Browser driving project</span></div><div class="topnote">FINAL DRIVE // HTML5<br>BUILD SELECTOR</div></header>
+  <section class="hero"><div class="eyebrow">Two editions · One ride</div><h1>Final <span>Drive</span></h1><p class="subtitle">Pick your version and hit the road. Both builds now use the same playable browser driving engine, with different visual styles.</p></section>
+  <section class="cards" aria-label="Choose a game edition">
+   <article class="card selected" data-mode="remastered" role="button" tabindex="0" aria-pressed="true">
+    <div class="cardhead"><span class="tag">01 / Remastered</span><span class="status">Playable build</span></div>
+    <div class="preview"><div class="sun"></div><div class="road"></div><div class="jeep"><i class="cab"></i><i class="body"></i><i class="wheel a"></i><i class="wheel b"></i></div></div>
+    <h2>Remastered HD</h2><p>Smoother high-resolution rendering, enhanced color, cleaner edges and a widescreen presentation.</p>
+    <div class="chips"><span>HD RENDERING</span><span>FULLSCREEN</span><span>SMOOTH</span></div>
+    <div class="cardfoot"><button class="choose" type="button"><span class="dot"></span> Select edition</button><span>01</span></div>
+   </article>
+   <article class="card classic-card" data-mode="classic" role="button" tabindex="0" aria-pressed="false">
+    <div class="cardhead"><span class="tag classic">02 / Classic</span><span class="status">Playable build</span></div>
+    <div class="preview classic"><div class="sun"></div><div class="road"></div><div class="jeep"><i class="cab"></i><i class="body"></i><i class="wheel a"></i><i class="wheel b"></i></div></div>
+    <h2>Classic HTML5</h2><p>Low-resolution, chunky low-poly presentation inspired by the original early-2000s browser era.</p>
+    <div class="chips"><span>RETRO LOOK</span><span>PIXEL STYLE</span><span>HTML5</span></div>
+    <div class="cardfoot"><button class="choose" type="button"><span class="dot"></span> Select edition</button><span>02</span></div>
+   </article>
+  </section>
+  <section class="actionbar"><div class="selectedinfo"><small>Selected edition</small><strong id="selectedName">Remastered HD</strong></div><button class="play" id="play" type="button">Play selected version ↗</button></section>
+  <p class="footnote">Unofficial fan-made browser reconstruction. The uploaded archive contained the Director projector executable only; original 3D resources and soundtrack have not yet been extracted or integrated. This playable build uses newly generated placeholder scenery and vehicle geometry, not original game assets.</p>
+ </div>
+</main>
+<section id="game" aria-label="Final Drive game">
+ <canvas id="view" aria-label="3D driving game scene"></canvas>
+ <div id="hud">
+  <div class="hudtop"><div class="hudbrand">FINAL DRIVE<span id="modeLabel">REMASTERED HD</span></div><div class="stats"><div class="stat"><small>SPEED</small><b><span id="speed">0</span> KM/H</b></div><div class="stat"><small>DISTANCE</small><b><span id="distance">0</span> M</b></div></div></div>
+  <div class="hudbuttons"><button id="pause">Ⅱ PAUSE</button><button id="fullscreen">⛶ FULLSCREEN</button><button id="exit">✕ MENU</button></div>
+  <div class="hudbottom"><div class="help">WASD / ARROWS · DRIVE & STEER<br>SPACE · JUMP · P · PAUSE</div><div class="message" id="message">READY — FIND YOUR LINE.</div></div>
+ </div>
+ <div class="touch"><div class="touchgroup"><button data-key="ArrowLeft">◀</button><button data-key="ArrowRight">▶</button></div><div class="touchgroup"><button data-key="ArrowDown">▼</button><button data-key="ArrowUp">▲</button><button data-key="Space">↟</button></div></div>
+ <div class="paused" id="paused"><div class="pausebox"><h2>PAUSED</h2><button id="resume">RESUME</button><button class="secondary" id="pauseMenu">BACK TO MENU</button></div></div>
+</section>
+<script src="game.js"></script>
 </body>
 </html>
