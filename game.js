@@ -331,7 +331,7 @@ function update(dt){
   else if(brake)speed-=58*dt;
   else speed-=Math.min(speed,5.2*dt);
   speed=clamp(speed,-12,112);
-  const direction=(right?1:0)-(left?1:0);
+  const direction=(left?1:0)-(right?1:0);
   steer=mix(steer,direction,Math.min(1,dt*7));
   lateral+=steer*dt*(2.5+Math.max(0,speed)*.105);
   lateral=clamp(lateral,-15,15);
