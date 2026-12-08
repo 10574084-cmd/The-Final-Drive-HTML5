@@ -31,7 +31,7 @@
    <h1>Final <span>Drive</span></h1>
    <p class="lead">Load the original Director projector you supplied. The browser extracts its embedded movie locally and passes that movie to a Shockwave-compatible WebAssembly player.</p>
   </section>
-  <div class="notice"><b>Important: source-based playback</b>This build no longer substitutes a made-up Jeep or invented course. It uses the Director movie extracted from your original ZIP. Playback depends on the browser emulator's compatibility with this particular game's Lingo, Shockwave 3D and Havok behaviour.</div>
+  <div class="notice"><b>Original source · Experimental compatibility</b>This page extracts and loads the Director movie from your original ZIP. DirPlayer's own compatibility list includes Gorillaz: Final Drive as partially supported and includes a dedicated automated test for its 3D scene. Some rendering, physics or audio details may still differ from the original Windows projector.</div>
   <div class="section-title"><h2>Choose presentation</h2><small>Same original movie · Different display mode</small></div>
   <section class="editions" aria-label="Presentation modes">
    <article class="edition selected" data-mode="remastered" data-name="Remastered HD presentation" role="button" tabindex="0" aria-pressed="true">
@@ -73,7 +73,7 @@
  <div class="player-frame"><div class="game-host" id="gameHost"></div></div>
  <div class="game-bar"><div class="game-label" id="gameModeLabel">FINAL DRIVE · REMASTERED PRESENTATION</div><div class="game-controls"><button id="fullscreenGame" type="button">⛶ FULLSCREEN</button><button id="exitGame" type="button">✕ CHANGE FILE</button></div></div>
  <div class="game-status" id="gameStatus">Waiting for Director runtime…</div>
- <div class="game-help"><span>Original game controls are handled by the Director movie.</span></div>
+ <div class="game-help"><span>Original controls come from the movie · Upstream test enters 3D via menu sprite 8 and checks Space input.</span></div>
 </section>
 <script src="source-loader.js"></script>
 </body>
