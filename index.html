@@ -65,13 +65,13 @@
    <div class="selection"><small>Selected presentation</small><strong id="selectedMode">Remastered HD presentation</strong></div>
    <button class="launch" id="launchGame" type="button" disabled>Launch original game ↗</button>
   </section>
-  <p class="fineprint">The embedded movie is extracted locally from the original Windows Director projector. The web runtime is DirPlayer, an independent Shockwave/Director emulator. A successful movie load does not guarantee every Havok, sound or 3D feature matches the original Windows projector. The original soundtrack will only play if the movie and emulator expose it correctly.</p>
+  <p class="fineprint">The embedded movie is extracted locally from the original Windows Director projector. The web runtime is DirPlayer, an independent Shockwave/Director emulator. A successful movie load does not guarantee every Havok, sound or 3D feature matches the original Windows projector. Audio starts muted because this game/runtime combination may produce loud digital noise; use SOUND OFF to keep it silent or MUTE SOUND to test the original audio. The original soundtrack will only play if the movie and emulator expose it correctly.</p>
   <div class="links"><a href="https://github.com/10574084-cmd/The-Final-Drive-HTML5">Source repository</a><a href="https://github.com/igorlira/dirplayer-rs">DirPlayer source and compatibility</a><a href="https://github.com/igorlira/dirplayer-rs/releases">DirPlayer releases</a></div>
  </div>
 </main>
 <section id="gameShell" class="remastered" hidden aria-label="Original Gorillaz Final Drive player">
  <div class="player-frame"><div class="game-host" id="gameHost"></div></div>
- <div class="game-bar"><div class="game-label" id="gameModeLabel">FINAL DRIVE · REMASTERED PRESENTATION</div><div class="game-controls"><button id="fullscreenGame" type="button">⛶ FULLSCREEN</button><button id="exitGame" type="button">✕ CHANGE FILE</button></div></div>
+ <div class="game-bar"><div class="game-label" id="gameModeLabel">FINAL DRIVE · REMASTERED PRESENTATION</div><div class="game-controls"><button id="audioToggle" type="button" aria-pressed="false" aria-label="Enable original game audio">SOUND OFF</button><button id="fullscreenGame" type="button">⛶ FULLSCREEN</button><button id="exitGame" type="button">✕ CHANGE FILE</button></div></div>
  <div class="game-status" id="gameStatus">Waiting for Director runtime…</div>
  <div class="game-help"><span>Original controls come from the movie · Upstream test enters 3D via menu sprite 8 and checks Space input.</span></div>
 </section>
